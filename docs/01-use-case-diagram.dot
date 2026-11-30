@@ -1,0 +1,12 @@
+digraph usecase { rankdir=LR; bgcolor="white"; node [fontname="DejaVu Sans", fontsize=11]; edge [fontname="DejaVu Sans", fontsize=9, color="#54657a"];
+  don [label="Donor", shape=box, style="rounded,filled", fillcolor="#FDE7EA"];
+  stf [label="Blood bank staff", shape=box, style="rounded,filled", fillcolor="#E6E6E6"];
+  hos [label="Hospital", shape=box, style="rounded,filled", fillcolor="#DDF1FA"];
+  node [shape=ellipse, style=filled, fillcolor="white", color="#C8102E"];
+  a1 [label="Book a slot or a blood drive"]; a2 [label="Answer RapidPass"]; a3 [label="Follow the Blood Journey"]; a4 [label="See vitals and badges"];
+  node [color="#212529"];
+  b1 [label="Screen and collect"]; b2 [label="Test and release units"]; b3 [label="Watch stock and cold chain"]; b4 [label="Approve, crossmatch, issue"]; b5 [label="Plan drives and campaigns"];
+  node [color="#0077A8"];
+  c1 [label="Request blood"]; c2 [label="Follow delivery"];
+  don -> a1; don -> a2; don -> a3; don -> a4; stf -> b1; stf -> b2; stf -> b3; stf -> b4; stf -> b5; hos -> c1; hos -> c2;
+}

@@ -1,0 +1,5 @@
+digraph act { rankdir=TB; bgcolor="white"; node [fontname="DejaVu Sans", fontsize=11]; edge [fontname="DejaVu Sans", fontsize=9, color="#54657a"]; node [shape=box, style="rounded,filled", fillcolor="white", color="#C8102E"];
+  subgraph cluster_u { label="Staff"; style=filled; fillcolor="#F0F0F0"; a1 [label="Check in and screen"]; a2 [label="Collect the bag"]; a3 [label="Enter test results"]; a4 [label="Approve and crossmatch"]; a5 [label="Issue and deliver"]; }
+  subgraph cluster_s { label="System"; style=filled; fillcolor="#FDE7EA"; b1 [label="R4-R6: vitals pass or defer"]; b2 [label="R9: three units in quarantine"]; b3 [label="R10: reactive discards, clear releases"]; b4 [label="R13-R15: first to expire, compatible, reserved"]; b5 [label="R17-R18: crossmatch, status flow"]; }
+  a1 -> b1 -> a2 -> b2 -> a3 -> b3 -> a4 -> b4 -> a5 -> b5;
+}

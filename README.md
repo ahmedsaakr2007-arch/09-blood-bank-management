@@ -1,4 +1,6 @@
+# RedDrop
 
+Blood bank desktop app: donor drives and appointments, screening and deferrals, donations and testing, fridge temperature logs, unit stock, and hospital requests with crossmatching.
 
 ---
 

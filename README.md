@@ -1,7 +1,16 @@
 # RedDrop
 
-Blood bank desktop app: donor drives and appointments, screening and deferrals, donations and testing, fridge temperature logs, unit stock, and hospital requests with crossmatching.
+Blood bank management for a donation centre: donors book a slot, staff screen and collect, the lab releases the units, and the stock board shows what is available, what expires within the week and which type is running low, down to the single unit that goes to a hospital.
 
+![Stock levels: units available, expiring within seven days and the low marker, per blood type and component](docs/screenshots/01-stock-board.png)
+
+![A donor record: eligibility, the next date they can donate, donation history, screenings and appointments](docs/screenshots/02-donor-record.png)
+
+![Booking a donation: the day, the centre, and each half-hour slot with how many of its places are booked and how many are free](docs/screenshots/03-booking.png)
+
+![The donor list at phone width: each donor stacked as a labelled block](docs/screenshots/04-donors-phone.png)
+
+The app ships with a sample database that is made up: the donors, donations, units and hospitals in the screenshots and in a fresh install are demo data, not real people or real blood. Delete the database file to start from an empty one.
 ---
 
 ## Desktop window

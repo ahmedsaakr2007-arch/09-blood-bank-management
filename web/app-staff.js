@@ -15,7 +15,7 @@
         RD.kpi(T('Donated today'), t.donated, t.deferred + ' ' + T('deferred'), '#C8102E'),
         RD.kpi(T('Units available'), st.totals.available, st.totals.reserved + ' ' + T('reserved'), '#5E9A3E'),
         RD.kpi(T('In quarantine'), st.totals.quarantine, d.pending_tests + ' ' + T('bags awaiting tests'), '#B7791F'),
-        RD.kpi(T('Expiring in 3 days'), st.totals.expiring, '', '#E5A100'),
+        RD.kpi(T('Expiring in 7 days'), st.totals.expiring, '', '#E5A100'),
         RD.kpi(T('Open requests'), d.pending_requests, d.emergency.length + ' ' + T('emergency'), '#8A0A1F', d.emergency.length ? 'down' : '')));
       var tiles = d.stock.types.map(function (x) {
         return h('div', {class: 'need ' + x.state}, h('b', null, x.blood_type), h('small', null, x.rbc + ' ' + T('RBC')), h('small', null, RD.stateOf(x.state)));
@@ -104,21 +104,22 @@
   };
   RD.S.donors = function (root) {
     var id = RD.arg(2); if (id) return donorFile(root, parseInt(id, 10));
-    var st = {q: '', bt: '', status: ''}, box = h('div');
+    var st = {q: '', bt: '', status: '', city: ''}, box = h('div');
     function load() {
-      RD.get('donors', {q: st.q, blood_type: st.bt, status: st.status}).then(function (list) {
+      RD.get('donors', {q: st.q, blood_type: st.bt, status: st.status, city: st.city}).then(function (list) {
         K.clear(box);
         box.appendChild(K.card(null, K.table({pageSize: 12, rows: list, onRow: function (r) { RD.go('s/donors/' + r.id); }, empty: T('No donors match'), cols: [
           {key: 'name', label: T('Donor'), render: function (r) { return h('span', {class: 'row'}, K.avatar(r.name, 28), h('span', null, h('b', null, r.name), h('small', {class: 'muted', style: {display: 'block'}}, r.code))); }},
           {key: 'blood_type', label: T('Type'), render: function (r) { return RD.bt(r.blood_type); }}, {key: 'city', label: T('City')}, {key: 'age', label: T('Age')}, {key: 'donations_count', label: T('Donations')},
           {key: 'last_donation', label: T('Last'), render: function (r) { return r.last_donation ? RD.dmy(r.last_donation) : '-'; }},
-          {key: 'eligible', label: T('Status'), render: function (r) { return r.permanent_deferral ? K.badge(T('Deferred for life'), 'bad') : r.deferred_until && r.deferred_until >= K.today() ? K.badge(T('Deferred'), 'bad') : r.eligible ? K.badge(T('Eligible'), 'ok') : K.badge(RD.dm(r.next_date || K.today()), 'warn'); }}]})));
+          {key: 'eligible', label: T('Status'), render: function (r) { return r.permanent_deferral ? K.badge(T('Deferred for life'), 'bad') : r.deferred_until && r.deferred_until >= K.today() ? K.badge(T('Deferred'), 'bad') : r.eligible ? K.badge(T('Eligible'), 'ok') : K.badge(RD.dmy(r.next_date || K.today()), 'warn'); }}]})));
         if (window.I18N) I18N.apply();
       }).catch(K.fail);
     }
     var q = K.input({type: 'search', placeholder: T('Search name, code or phone'), oninput: function () { st.q = q.value; clearTimeout(RD._t); RD._t = setTimeout(load, 250); }});
     root.appendChild(RD.title(T('Donors'), T('Everyone registered with the blood bank.'), K.btn(T('Register donor'), 'primary', function () { RD.donorForm(null, function (r) { RD.go('s/donors/' + r); }); }, 'plus')));
-    root.appendChild(h('div', {class: 'row', style: {marginBottom: '14px'}}, q, K.select([['', T('All types')]].concat(RD.TYPES.map(function (t) { return [t, t]; })), '', {onchange: function (e) { st.bt = e.target.value; load(); }}), K.select([['', T('Any status')], ['eligible', T('Eligible')], ['deferred', T('Deferred')]], '', {onchange: function (e) { st.status = e.target.value; load(); }})));
+    var city = K.input({type: 'search', placeholder: T('City'), oninput: function () { st.city = city.value; clearTimeout(RD._t2); RD._t2 = setTimeout(load, 250); }});
+    root.appendChild(h('div', {class: 'row', style: {marginBottom: '14px'}}, q, city, K.select([['', T('All types')]].concat(RD.TYPES.map(function (t) { return [t, t]; })), '', {onchange: function (e) { st.bt = e.target.value; load(); }}), K.select([['', T('Any status')], ['eligible', T('Eligible')], ['deferred', T('Deferred')]], '', {onchange: function (e) { st.status = e.target.value; load(); }})));
     root.appendChild(box); load();
   };
   function donorFile(root, id) {
@@ -128,10 +129,10 @@
         hold ? K.btn(T('Lift deferral'), 'primary', function () { RD.post('donor/lift', {id: id}).then(function () { RD.done(T('Deferral lifted')); }).catch(K.fail); }) : K.btn(T('Defer'), 'danger', function () { deferModal(id, d.name); }))));
       root.appendChild(h('div', {class: 'kpis'}, h('div', {class: 'kpi'}, h('small', null, T('Blood type')), RD.bt(d.blood_type, true)), RD.kpi(T('Donations'), d.donations_count, d.last_donation ? T('Last') + ' ' + RD.dmy(d.last_donation) : '', '#C8102E'), RD.kpi(T('Weight'), d.weight_kg + ' kg', '', '#0077A8'), RD.kpi(T('Points'), d.points, p.badges.length + ' ' + T('badges'), '#B7791F'),
         RD.kpi(T('Eligibility'), hold ? T('Deferred') : e.ok ? T('Eligible') : T('Waiting'), hold ? (d.deferral_reason || '') : e.next_date ? T('Next') + ' ' + RD.dmy(e.next_date) : '', hold ? '#C8102E' : '#5E9A3E')));
-      if (!e.ok && e.reasons.length) root.appendChild(h('div', {class: 'alert warn'}, K.icon('alert', 18), e.reasons[0], e.rules.length ? ' (' + e.rules[0] + ')' : ''));
+      if (!e.ok && e.reasons.length) root.appendChild(h('div', {class: 'alert warn'}, K.icon('alert', 18), e.reasons[0]));
       root.appendChild(h('div', {class: 'grid cols-2'},
-        K.card(T('Donation history'), K.table({pageSize: 6, rows: p.history, empty: T('No donations yet'), cols: [{key: 'at', label: T('Day'), render: function (r) { return RD.dmy(r.at); }}, {key: 'kind', label: T('Type'), render: function (r) { return RD.comp(r.kind); }}, {key: 'volume_ml', label: 'ml'}, {key: 'code', label: T('Bag')}, {key: 'status', label: T('Status'), render: function (r) { return RD.stateBadge(r.status); }}]})),
-        K.card(T('Screenings'), K.table({pageSize: 6, rows: p.vitals, empty: T('No screenings yet'), cols: [{key: 'at', label: T('Day'), render: function (r) { return RD.dmy(r.at); }}, {key: 'hemoglobin', label: 'Hb'}, {key: 'bp', label: 'BP', render: function (r) { return r.systolic + '/' + r.diastolic; }}, {key: 'pulse', label: T('Pulse')}, {key: 'passed', label: T('Result'), render: function (r) { return r.passed ? K.badge(T('Passed'), 'ok') : K.badge(T('Deferred'), 'bad'); }}]}))));
+        K.card(T('Donation history'), K.table({pageSize: 6, rows: p.history, empty: T('No donations yet'), cols: [{key: 'at', label: T('Day'), render: function (r) { return h('span', {style: {whiteSpace: 'nowrap'}}, RD.dmy(r.at)); }}, {key: 'kind', label: T('Type'), render: function (r) { return RD.comp(r.kind); }}, {key: 'volume_ml', label: 'ml'}, {key: 'code', label: T('Bag')}, {key: 'status', label: T('Status'), render: function (r) { return RD.stateBadge(r.status); }}]})),
+        K.card(T('Screenings'), K.table({pageSize: 6, rows: p.vitals, empty: T('No screenings yet'), cols: [{key: 'at', label: T('Day'), render: function (r) { return h('span', {style: {whiteSpace: 'nowrap'}}, RD.dmy(r.at)); }}, {key: 'hemoglobin', label: 'Hb'}, {key: 'bp', label: 'BP', render: function (r) { return r.systolic + '/' + r.diastolic; }}, {key: 'pulse', label: T('Pulse')}, {key: 'passed', label: T('Result'), render: function (r) { return r.passed ? K.badge(T('Passed'), 'ok') : K.badge(T('Deferred'), 'bad'); }}]}))));
       root.appendChild(h('div', {style: {height: '18px'}}));
       root.appendChild(h('div', {class: 'grid cols-2'},
         K.card(T('Contact'), h('div', {class: 'stack'}, h('div', {class: 'sumrow'}, h('span', null, T('Email')), h('b', null, d.email)), h('div', {class: 'sumrow'}, h('span', null, T('Phone')), h('b', null, d.phone)), h('div', {class: 'sumrow'}, h('span', null, T('Joined')), h('b', null, RD.dmy(d.joined))), d.notes ? h('p', {class: 'muted'}, d.notes) : null)),

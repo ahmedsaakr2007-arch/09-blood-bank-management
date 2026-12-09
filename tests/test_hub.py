@@ -161,7 +161,10 @@ class BloodRules(unittest.TestCase):
             hub.issue(rid)
         self.assertEqual(ctx.exception.rule, "R17")                                             # crossmatch first
         hub.crossmatch(rid, 2)
-        hub.issue(rid, 2)
+        with self.assertRaises(ValidationError) as ctx:
+            hub.issue(rid, 2)
+        self.assertIn("reason", str(ctx.exception).lower())                                     # a reason is required
+        hub.issue(rid, 2, "Emergency release, theatre 3")
         hub.deliver(rid)
         self.assertEqual(hub.request_row(rid)["status"], "delivered")
 

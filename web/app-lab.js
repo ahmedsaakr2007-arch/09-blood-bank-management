@@ -36,7 +36,10 @@
         box.appendChild(K.card(null, K.table({pageSize: 14, rows: list, empty: T('No units match'), cols: [
           {key: 'code', label: T('Unit')}, {key: 'component', label: T('Component'), render: function (r) { return RD.comp(r.component); }}, {key: 'blood_type', label: T('Type'), render: function (r) { return RD.bt(r.blood_type); }}, {key: 'volume_ml', label: 'ml'},
           {key: 'expires_at', label: T('Expires'), render: function (r) { return RD.dmy(r.expires_at) + ' (' + dleft(r) + ')'; }}, {key: 'fridge', label: T('Storage')}, {key: 'center', label: T('Centre')}, {key: 'status', label: T('Status'), render: function (r) { return RD.stateBadge(r.status); }},
-          {key: 'go', label: '', noSort: true, render: function (r) { return r.status === 'available' || r.status === 'quarantine' ? h('span', {class: 'row'}, K.btn(T('Move'), 'ghost sm', function () { transferModal(r); }), K.btn(T('Discard'), 'ghost sm', function () { discardModal(r); })) : ''; }}]})));
+          {key: 'go', label: '', noSort: true, render: function (r) {
+            if (r.status === 'available' || r.status === 'quarantine') return h('span', {class: 'row'}, K.btn(T('Move'), 'ghost sm', function () { transferModal(r); }), K.btn(T('Discard'), 'ghost sm', function () { discardModal(r); }));
+            if (r.status === 'reserved' || r.status === 'issued') return K.btn(T('Receive back'), 'ghost sm', function () { receiveModal(r); });
+            return ''; }}]})));
         if (window.I18N) I18N.apply();
       }).catch(K.fail);
     }
@@ -52,6 +55,14 @@
     var why = K.select([['Damaged bag', T('Damaged bag')], ['Clotted', T('Clotted')], ['Lipemic', T('Lipemic plasma')], ['Temperature excursion', T('Temperature excursion')], ['Other', T('Other')]], 'Damaged bag');
     var m = K.modal(T('Discard unit') + ' ' + u.code, K.field(T('Reason'), why), [K.btn(T('Cancel'), 'ghost', function () { m.close(); }), K.btn(T('Discard'), 'danger', function () { RD.post('unit/discard', {id: u.id, reason: why.value}).then(function () { m.close(); RD.done(T('Unit discarded')); }).catch(K.fail); })]);
   }
+  function receiveModal(u) {
+    var why = K.select([['Returned from the ward', T('Returned from the ward')], ['Request cancelled', T('Request cancelled')], ['Wrong unit sent', T('Wrong unit sent')], ['Other', T('Other')]], 'Returned from the ward');
+    var m = K.modal(T('Receive unit back') + ' ' + u.code, K.field(T('Reason'), why), [K.btn(T('Cancel'), 'ghost', function () { m.close(); }), K.btn(T('Receive'), 'primary', function () { RD.post('unit/receive', {id: u.id, reason: why.value}).then(function () { m.close(); RD.done(T('Unit is back in stock')); }).catch(K.fail); })]);
+  }
+  function issueModal(id) {
+    var why = K.input({value: T('Routine request')});
+    var m = K.modal(T('Issue units to the hospital'), K.field(T('Reason'), why), [K.btn(T('Cancel'), 'ghost', function () { m.close(); }), K.btn(T('Issue'), 'primary', function () { RD.post('request/issue', {id: id, reason: why.value}).then(function () { m.close(); RD.done(T('Issued. On the way.')); K.refresh(); }).catch(K.fail); })]);
+  }
   function transferModal(u) {
     RD.lookups().then(function (L) {
       var to = K.select(L.centers.filter(function (c) { return c.id !== u.center_id; }).map(function (c) { return [c.id, c.name]; }), '');
@@ -64,7 +75,7 @@
     root.appendChild(RD.title(T('Stock levels'), T('Red cells, plasma and platelets by blood type, against the target level.')));
     RD.get('stock').then(function (s) {
       var tot = s.totals;
-      root.appendChild(h('div', {class: 'kpis'}, RD.kpi(T('Available'), tot.available, '', '#5E9A3E'), RD.kpi(T('Quarantine'), tot.quarantine, '', '#B7791F'), RD.kpi(T('Reserved'), tot.reserved, '', '#0077A8'), RD.kpi(T('Expiring in 3 days'), tot.expiring, '', '#E5A100')));
+      root.appendChild(h('div', {class: 'kpis'}, RD.kpi(T('Available'), tot.available, '', '#5E9A3E'), RD.kpi(T('Quarantine'), tot.quarantine, '', '#B7791F'), RD.kpi(T('Reserved'), tot.reserved, '', '#0077A8'), RD.kpi(T('Expiring in 7 days'), tot.expiring, '', '#E5A100')));
       s.alerts.forEach(function (a) { root.appendChild(h('div', {class: 'alert bad'}, K.icon('alert', 18), RD.bt(a), T('Red cell stock is critical. Call donors.'))); });
       var rows = s.types.map(function (x) {
         var pct = Math.min(100, K.pct(x.rbc, x.target));
@@ -111,7 +122,7 @@
       function act(path, msg, body) { return function () { RD.post(path, Object.assign({id: id}, body || {})).then(function (x) { K.toast(msg); K.refresh(); RD.loadWhoS(); return x; }).catch(K.fail); }; }
       var buttons = [];
       if (r.status === 'pending') buttons.push(K.btn(T('Approve and reserve'), 'primary', act('request/approve', T('Approved. Units reserved (first to expire first).'))), K.btn(T('Reserve what we have'), 'ghost', act('request/approve', T('Partly reserved'), {partial: true})), K.btn(T('Reject'), 'danger', act('request/cancel', T('Request rejected'), {reject: true})));
-      if (r.status === 'approved') buttons.push(r.component === 'RBC' ? K.btn(T('Crossmatch'), 'primary', act('request/crossmatch', T('Crossmatch recorded'))) : null, K.btn(T('Issue to hospital'), 'primary', act('request/issue', T('Issued. On the way.'))), K.btn(T('Cancel request'), 'ghost', act('request/cancel', T('Request cancelled'))));
+      if (r.status === 'approved') buttons.push(r.component === 'RBC' ? K.btn(T('Crossmatch'), 'primary', act('request/crossmatch', T('Crossmatch recorded'))) : null, K.btn(T('Issue to hospital'), 'primary', function () { issueModal(id); }), K.btn(T('Cancel request'), 'ghost', act('request/cancel', T('Request cancelled'))));
       if (r.status === 'issued') buttons.push(K.btn(T('Mark delivered'), 'primary', act('request/deliver', T('Delivered. Thank you donors.')), 'truck'));
       root.appendChild(RD.title(r.code + ' \u00B7 ' + r.hospital, r.city + ' \u00B7 ' + RD.stamp(r.requested_at), h('a', {class: 'btn ghost', href: '#/s/requests'}, T('All requests'))));
       if (!closed) root.appendChild(h('div', {class: 'flow'}, FLOW.map(function (s, i) { return h('span', {class: i < idx ? 'done' : i === idx ? 'on' : ''}, T({pending: 'Pending', approved: 'Approved', issued: 'Issued', delivered: 'Delivered'}[s])); })));

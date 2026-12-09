@@ -14,6 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from data.database import Database  # noqa: E402
 from logic.core import FRIDGE_RANGE, TESTS  # noqa: E402
+from logic.exceptions import ValidationError  # noqa: E402
 from logic.hub import RedDropHub  # noqa: E402
 
 FIRST = ["Ahmed", "Mohamed", "Mahmoud", "Omar", "Youssef", "Karim", "Hassan", "Ali", "Tarek", "Khaled", "Mostafa", "Amr", "Sherif", "Hossam", "Walid", "Nour", "Salma", "Mariam", "Nadia", "Layla", "Hana", "Farah", "Dina", "Rana", "Yara", "Aya", "Jana", "Reem", "Lina", "Mai", "Sara", "Heba", "Noha", "Rania", "Mona"]
@@ -25,6 +26,23 @@ HOSPITALS = [("Nile General Hospital", "Cairo", "Dr. Samia Fouad", 6, "teaching"
 STAFF = [("Dr. Nadia Hassan", "Medical director", 1), ("Omar Khaled", "Lab technician", 1), ("Salma Ibrahim", "Phlebotomist", 1), ("Tamer Gaber", "Nurse", 1), ("Hana Saeed", "Lab technician", 2), ("Youssef Adel", "Phlebotomist", 2), ("Mariam Fathy", "Nurse", 3), ("Karim Nabil", "Inventory manager", 1)]
 LEVELS = {"O+": (40, 12), "O-": (14, 5), "A+": (30, 9), "A-": (8, 3), "B+": (20, 6), "B-": (6, 2), "AB+": (8, 3), "AB-": (4, 1)}
 
+
+
+SKIPPED: list[str] = []
+
+
+def skip(step: str, exc: Exception) -> None:
+    """A demo step the business rules refused is fine to skip. Anything else is a bug, so re-raise it."""
+    if not isinstance(exc, ValidationError):
+        raise exc
+    SKIPPED.append(step + ": " + str(exc))
+
+
+def report_skips() -> None:
+    if SKIPPED:
+        print("seed: " + str(len(SKIPPED)) + " demo step(s) skipped by the business rules")
+        for line in SKIPPED[:5]:
+            print("  - " + line)
 
 def seed(path: str) -> None:
     if os.path.exists(path):
@@ -134,12 +152,14 @@ def seed(path: str) -> None:
                 hub.approve(rid, 8, partial=True)
                 if comp == "RBC":
                     hub.crossmatch(rid, 2)
-                hub.issue(rid, 8)
+                hub.issue(rid, 8, "Released to " + HOSPITALS[hid - 1][0])
                 if back > 1:
                     hub.deliver(rid)
-            except Exception:
+            except Exception as exc:
+                skip("request " + str(rid), exc)
                 hub.cancel_request(rid, reject=True)
     hub.fixed_now = None
+    report_skips()
     # some donor-visible history for donor 1: make sure at least 4 donations
     # fridge temperature log (last 24 hours) with one warning
     now = hub.now()
@@ -165,7 +185,8 @@ def seed(path: str) -> None:
         try:
             hub.book(did, day, rnd.choice(["09:00", "09:30", "10:00", "10:30", "11:00", "13:30"]), "whole", rnd.choice([1, 1, 2]))
             booked += 1
-        except Exception:
+        except Exception as exc:
+            skip("booking " + str(did) + " on " + day, exc)
             continue
     # today's appointments in the lobby (clock set to early morning so every slot is still open)
     hub.fixed_now = datetime.combine(today, datetime.min.time()).replace(hour=6)
@@ -175,7 +196,8 @@ def seed(path: str) -> None:
         try:
             kind = rnd.choice(["whole", "whole", "whole", "platelets", "plasma"])
             a = hub.book(did, today.isoformat(), slots_today[lobby % len(slots_today)], kind, rnd.choice([1, 1, 2]))
-        except Exception:
+        except Exception as exc:
+            skip("lobby booking " + str(did), exc)
             continue
         if lobby % 2:
             db.update("appointments", a["id"], {"rapid_pass": 1})

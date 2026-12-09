@@ -24,7 +24,7 @@
       root.appendChild(h('div', {class: cls},
         h('div', null, h('h2', null, T('Hello') + ', ' + first), h('p', null, heroText),
           h('div', {class: 'row', style: {marginTop: '14px'}}, e.ok && !hold ? h('a', {class: 'btn white', href: '#/d/book'}, K.icon('calendar', 16), T('Book a donation')) : null, h('a', {class: 'btn line', href: '#/d/drives'}, K.icon('pin', 16), T('Find a blood drive')))),
-        h('div', {class: 'big'}, h('small', null, T('Your type')), h('b', null, p.donor.blood_type), h('small', null, e.next_date && !e.ok ? T('Next donation') + ' ' + RD.dm(e.next_date) : p.donor.donations_count + ' ' + T('donations')))));
+        h('div', {class: 'big'}, h('small', null, T('Your type')), h('b', null, p.donor.blood_type), h('small', null, e.next_date && !e.ok ? T('Next donation') + ' ' + RD.dmy(e.next_date) : p.donor.donations_count + ' ' + T('donations')))));
       root.appendChild(h('div', {style: {height: '18px'}}));
       root.appendChild(h('div', {class: 'tiles'},
         h('div', {class: 'tile'}, h('small', null, T('Donations')), h('b', null, p.donor.donations_count), h('em', null, p.donor.last_donation ? T('Last') + ' ' + RD.dmy(p.donor.last_donation) : T('First one is coming'))),
@@ -75,7 +75,7 @@
           K.clear(slotsBox);
           if (!list.length) slotsBox.appendChild(h('p', {class: 'muted'}, T('No times are offered that day.')));
           list.forEach(function (s) {
-            var b = h('button', {type: 'button', class: 'slot' + (s.slot === st.slot ? ' on' : ''), disabled: s.past || !s.free, onclick: function () { st.slot = s.slot; K.$$('.slot', slotsBox).forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); }}, s.slot, h('small', null, s.past ? T('Passed') : s.free ? s.free + ' ' + T('free') : T('Full')));
+            var b = h('button', {type: 'button', class: 'slot' + (s.slot === st.slot ? ' on' : ''), disabled: s.past || !s.free, onclick: function () { st.slot = s.slot; K.$$('.slot', slotsBox).forEach(function (x) { x.classList.remove('on'); }); b.classList.add('on'); }}, s.slot, h('small', null, s.past ? T('Passed') : s.free ? (s.booked || 0) + ' ' + T('booked') + ' \u00B7 ' + s.free + ' ' + T('free') : T('Full')));
             slotsBox.appendChild(b);
           });
         }).catch(K.fail);
@@ -83,7 +83,7 @@
       var kinds = RD.chips([['whole', T('Whole blood')], ['platelets', T('Platelets')], ['plasma', T('Plasma')]], st.kind, function (v) { st.kind = v; });
       var centerSel = K.select(L.centers.map(function (c) { return [c.id, c.name + ' (' + c.city + ')']; }), st.center, {onchange: function () { st.center = parseInt(centerSel.value, 10); st.drive = 0; st.slot = ''; loadSlots(); }});
       var e = me.eligibility;
-      if (!e.ok) noteBox.appendChild(h('div', {class: 'alert bad'}, K.icon('alert', 18), e.reasons[0] || T('Not eligible right now'), e.next_date ? ' ' + T('Next date') + ': ' + RD.dmy(e.next_date) : ''));
+      if (!e.ok) noteBox.appendChild(h('div', {class: 'alert bad'}, K.icon('alert', 18), e.reasons[0] || T('Not eligible right now'), e.next_date && (e.reasons[0] || '').indexOf(RD.dmy(e.next_date)) < 0 ? ' ' + T('Next date') + ': ' + RD.dmy(e.next_date) : ''));
       var left = h('div', {class: 'stack'});
       left.appendChild(noteBox);
       left.appendChild(K.card(T('1. What would you like to give?'), h('div', {class: 'stack'}, kinds, h('small', {class: 'muted'}, T('Whole blood every 56 days, plasma every 28 days, platelets every 7 days.')))));
@@ -185,8 +185,8 @@
         h('div', {class: 'tile'}, h('small', null, T('Weight')), h('b', null, last.weight_kg + ' kg'), h('em', null, RD.dmy(last.at)))));
       root.appendChild(h('div', {style: {height: '18px'}}));
       root.appendChild(h('div', {class: 'grid cols-2'},
-        K.card(T('Hemoglobin over time'), v.length > 1 ? K.line(v.map(function (x) { return {label: RD.dm(x.at), value: x.hemoglobin}; })) : h('p', {class: 'muted'}, T('Needs two visits'))),
-        K.card(T('Resting pulse'), v.length > 1 ? K.line(v.map(function (x) { return {label: RD.dm(x.at), value: x.pulse}; })) : h('p', {class: 'muted'}, T('Needs two visits')))));
+        K.card(T('Hemoglobin over time'), v.length > 1 ? K.line(v.map(function (x) { return {label: RD.dmy(x.at), value: x.hemoglobin}; })) : h('p', {class: 'muted'}, T('Needs two visits'))),
+        K.card(T('Resting pulse'), v.length > 1 ? K.line(v.map(function (x) { return {label: RD.dmy(x.at), value: x.pulse}; })) : h('p', {class: 'muted'}, T('Needs two visits')))));
       root.appendChild(h('div', {style: {height: '18px'}}));
       root.appendChild(K.card(T('Screening history'), K.table({pageSize: 8, rows: p.vitals, cols: [
         {key: 'at', label: T('Day'), render: function (r) { return RD.stamp(r.at); }}, {key: 'hemoglobin', label: 'Hb'}, {key: 'bp', label: T('BP'), render: function (r) { return r.systolic + '/' + r.diastolic; }}, {key: 'pulse', label: T('Pulse')}, {key: 'temp_c', label: '\u00B0C'},
@@ -202,7 +202,7 @@
       var have = {}; p.badges.forEach(function (b) { have[b.badge] = b; });
       root.appendChild(h('div', {class: 'badges'}, Object.keys(BADGE_INFO).map(function (n) {
         var inf = BADGE_INFO[n], got = have[n];
-        return h('div', {class: 'medal' + (got ? '' : ' locked'), style: {'--mc': inf[1]}}, h('div', {class: 'disc'}, K.icon(inf[0], 30)), h('b', null, T(n)), h('small', null, got ? T('Earned') + ' ' + RD.dm(got.earned_at) : inf[2] + ' ' + T('donation(s)')));
+        return h('div', {class: 'medal' + (got ? '' : ' locked'), style: {'--mc': inf[1]}}, h('div', {class: 'disc'}, K.icon(inf[0], 30)), h('b', null, T(n)), h('small', null, got ? T('Earned') + ' ' + RD.dmy(got.earned_at) : inf[2] + ' ' + T('donation(s)')));
       })));
       root.appendChild(h('div', {style: {height: '18px'}}));
       root.appendChild(K.card(T('Your totals'), h('div', {class: 'tiles'}, h('div', {class: 'tile'}, h('small', null, T('Donations')), h('b', null, p.donor.donations_count)), h('div', {class: 'tile'}, h('small', null, T('Points')), h('b', null, p.donor.points)), h('div', {class: 'tile'}, h('small', null, T('Lives you can help')), h('b', null, p.lives)))));

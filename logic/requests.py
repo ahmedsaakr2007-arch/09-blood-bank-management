@@ -48,7 +48,7 @@ class Requests(Inventory):
         self.expire_sweep()
         rows = self.db.rows("SELECT u.*, f.name AS fridge FROM units u LEFT JOIN fridges f ON f.id = u.fridge_id WHERE u.status = 'available' AND u.component = ? AND u.expires_at >= ?", [r["component"], self.now_s()])
         ok = [u for u in rows if unit_ok(r["component"], u["blood_type"], r["patient_type"])]
-        ok.sort(key=lambda u: (u["blood_type"] != r["patient_type"], u["expires_at"]))
+        ok.sort(key=lambda u: (u["expires_at"], u["blood_type"] != r["patient_type"]))
         for u in ok:
             u["exact"] = u["blood_type"] == r["patient_type"]
         return ok
@@ -85,7 +85,7 @@ class Requests(Inventory):
                 self.db.update("units", u["id"], {"status": "available", "request_id": None, "updated_at": self.stamp()})
         return {"matched": done, "incompatible": bad}
 
-    def issue(self, request_id: int, staff_id: int = 0) -> None:
+    def issue(self, request_id: int, staff_id: int = 0, reason: str = "") -> None:
         r = self.request_row(request_id)
         self.need(r["status"] == "approved", "Only approved requests can be issued.", "R18")
         units = self.db.rows("SELECT * FROM units WHERE request_id = ? AND status = 'reserved'", [request_id])
@@ -96,10 +96,12 @@ class Requests(Inventory):
                 self.need(bool(ok), "Crossmatch every red cell unit before issuing (" + u["code"] + ").", "R17")
         for u in units:
             self.need(u["expires_at"] >= self.now_s(), "Unit " + u["code"] + " has expired.", "R11")
+        self.need(bool(reason and reason.strip()), "Give a reason for issuing these units.")
+        for u in units:
             self.db.update("units", u["id"], {"status": "issued", "updated_at": self.stamp()})
-            self.event(u["id"], u["donation_id"], "Issued", "Sent to " + r["hospital"], self.staff_name(staff_id))
+            self.event(u["id"], u["donation_id"], "Issued", "Sent to " + r["hospital"] + (" (" + reason.strip() + ")" if reason.strip() else ""), self.staff_name(staff_id))
         self.db.update("requests", request_id, {"status": "issued"})
-        self.log(self.staff_name(staff_id), "Units issued", f"{r['code']} to {r['hospital']}")
+        self.log(self.staff_name(staff_id), "Units issued", f"{r['code']} to {r['hospital']}" + (": " + reason.strip() if reason.strip() else ""))
 
     def deliver(self, request_id: int) -> None:
         r = self.request_row(request_id)

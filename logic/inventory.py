@@ -124,7 +124,7 @@ class Inventory(Donors):
         for r in self.db.rows("SELECT blood_type, component, COUNT(*) AS n FROM units WHERE status IN ('available','reserved') GROUP BY blood_type, component"):
             matrix[r["blood_type"]][r["component"]] = r["n"]
         levels = {r["blood_type"]: r for r in self.db.rows("SELECT * FROM stock_levels")}
-        soon = (self.now() + timedelta(days=3)).strftime("%Y-%m-%dT%H:%M")
+        soon = (self.now() + timedelta(days=7)).strftime("%Y-%m-%dT%H:%M")
         out = []
         for t in TYPES:
             rbc = matrix[t]["RBC"]
@@ -146,6 +146,18 @@ class Inventory(Donors):
         self.db.update("units", unit_id, {"status": "discarded", "discard_reason": reason.strip(), "updated_at": self.stamp()})
         self.event(unit_id, u["donation_id"], "Discarded", reason.strip(), actor)
         self.log(actor, "Unit discarded", f"{u['code']}: {reason.strip()}")
+
+    def receive_unit(self, unit_id: int, reason: str, actor: str = "Staff") -> None:
+        """A unit that left the shelf comes back: reserved or issued units return to available, with the reason kept."""
+        u = self.db.row("SELECT * FROM units WHERE id = ?", [unit_id])
+        self.need(u is not None, "That unit does not exist.")
+        assert u is not None
+        self.need(u["status"] in ("reserved", "issued"), "Only a reserved or issued unit can be received back.")
+        self.need(len(reason.strip()) >= 3, "Write the reason the unit is coming back.")
+        self.need(u["expires_at"] >= self.now_s(), "Unit " + u["code"] + " has expired and cannot go back into stock.", "R11")
+        self.db.update("units", unit_id, {"status": "available", "request_id": None, "updated_at": self.stamp()})
+        self.event(unit_id, u["donation_id"], "Received back", reason.strip(), actor)
+        self.log(actor, "Unit received", f"{u['code']}: {reason.strip()}")
 
     def transfer_unit(self, unit_id: int, to_center: int, actor: str = "Staff") -> None:
         u = self.db.row("SELECT * FROM units WHERE id = ?", [unit_id])
@@ -185,7 +197,7 @@ class Inventory(Donors):
                 self.db.update("fridges", fridge_id, {"status": "ok"})
             return {"ok": True, "broken": False}
         first_bad = when
-        for r in self.db.rows("SELECT at, ok FROM temperature_log WHERE fridge_id = ? ORDER BY at DESC, id DESC", [fridge_id]):
+        for r in self.db.rows("SELECT at, ok FROM temperature_log WHERE fridge_id = ? AND at <= ? ORDER BY at DESC, id DESC", [fridge_id, when]):
             if r["ok"]:
                 break
             first_bad = r["at"]

@@ -22,6 +22,18 @@ QUESTIONS = {
 BADGES = [(1, "First Drop"), (3, "Bronze Hero"), (5, "Silver Hero"), (10, "Gold Hero"), (25, "Platinum Hero"), (50, "Life Saver")]
 
 
+KIND_WORD = {"whole": "whole blood", "platelets": "platelet", "plasma": "plasma"}
+
+
+def nice_day(day: str | None) -> str:
+    """A date the way the screens show it: Feb 17, 2027."""
+    if not day:
+        return ""
+    from datetime import date as _date
+    d = _date.fromisoformat(day[:10])
+    return f"{d.strftime('%b')} {d.day}, {d.year}"
+
+
 class Donors(Base):
     # ------------------------------------------------------------ eligibility
     def eligibility(self, donor_id: int, kind: str = "whole", day: str | None = None) -> dict[str, Any]:
@@ -37,10 +49,10 @@ class Donors(Base):
         if d["permanent_deferral"]:
             reasons.append("Permanently deferred: " + (d["deferral_reason"] or "medical reason") + "."); rules.append("R6")
         elif d["deferred_until"] and d["deferred_until"] > day:
-            reasons.append("Temporarily deferred until " + d["deferred_until"] + "."); rules.append("R6")
+            reasons.append("Temporarily deferred until " + nice_day(d["deferred_until"]) + "."); rules.append("R6")
         nxt = self.next_eligible(d, kind)
         if nxt and nxt > day:
-            reasons.append("The next " + kind + " donation is possible from " + nxt + "."); rules.append("R3")
+            reasons.append("The next " + KIND_WORD.get(kind, kind) + " donation is possible from " + nice_day(nxt) + "."); rules.append("R3")
         return {"ok": not reasons, "reasons": reasons, "rules": rules, "next_date": nxt, "age": age}
 
     def next_eligible(self, d: dict[str, Any], kind: str = "whole") -> str | None:
@@ -60,7 +72,7 @@ class Donors(Base):
         return best
 
     # ------------------------------------------------------------ donors
-    def donors(self, q: str = "", blood_type: str = "", status: str = "") -> list[dict[str, Any]]:
+    def donors(self, q: str = "", blood_type: str = "", status: str = "", city: str = "") -> list[dict[str, Any]]:
         sql, args = "SELECT * FROM donors WHERE 1 = 1", []
         if q:
             sql += " AND (name LIKE ? OR code LIKE ? OR email LIKE ? OR phone LIKE ?)"
@@ -68,6 +80,9 @@ class Donors(Base):
         if blood_type:
             sql += " AND blood_type = ?"
             args.append(blood_type)
+        if city:
+            sql += " AND city LIKE ?"
+            args.append(f"%{city}%")
         rows = self.db.rows(sql + " ORDER BY name", args)
         today = self.today()
         out = []
@@ -158,7 +173,7 @@ class Donors(Base):
             for mm in (0, 30):
                 slot = f"{hh:02d}:{mm:02d}"
                 used = self.db.value("SELECT COUNT(*) FROM appointments WHERE day = ? AND slot = ? AND status IN ('booked','checked_in') AND " + ("drive_id = ?" if drive_id else "center_id = ? AND drive_id IS NULL"), [day, slot, drive_id or center_id])
-                out.append({"slot": slot, "free": max(0, beds - used), "past": f"{day}T{slot}" < now})
+                out.append({"slot": slot, "free": max(0, beds - used), "booked": used, "beds": beds, "past": f"{day}T{slot}" < now})
         return out
 
     def book(self, donor_id: int, day: str, slot: str, kind: str = "whole", center_id: int = 0, drive_id: int = 0) -> dict[str, Any]:

@@ -21,7 +21,7 @@
   function testModal(r) {
     var sels = {};
     var rows = TESTS.map(function (t) { sels[t] = K.select([['negative', T('Negative')], ['reactive', T('Reactive')]], 'negative'); return h('div', {class: 'qrow'}, h('div', {class: 'grow'}, t), sels[t]); });
-    var m = K.modal(T('Test results') + ' \u00B7 ' + r.code, h('div', null, h('p', {class: 'muted'}, r.donor + ' \u00B7 ' + r.blood_type), rows, h('p', {class: 'muted', style: {marginTop: '10px'}}, T('A reactive result discards every unit of this bag and defers the donor for life.'))), [K.btn(T('Cancel'), 'ghost', function () { m.close(); }), K.btn(T('Save and release'), 'primary', function () {
+    var m = K.modal(T('Test results') + ' \u00B7 ' + r.code, h('div', null, h('p', {class: 'muted'}, r.donor + ' \u00B7 ' + '\u2066' + r.blood_type + '\u2069'), rows, h('p', {class: 'muted', style: {marginTop: '10px'}}, T('A reactive result discards every unit of this bag and defers the donor for life.'))), [K.btn(T('Cancel'), 'ghost', function () { m.close(); }), K.btn(T('Save and release'), 'primary', function () {
       var res = {}; TESTS.forEach(function (t) { res[t] = sels[t].value; });
       RD.post('tests/record', {id: r.id, results: res}).then(function (x) { m.close(); if (x.cleared) K.toast(T('Cleared. Units are now in stock.')); else K.toast(T('Reactive result. Units discarded.'), 'error'); K.refresh(); RD.loadWhoS(); }).catch(K.fail);
     })]);
@@ -79,8 +79,8 @@
       s.alerts.forEach(function (a) { root.appendChild(h('div', {class: 'alert bad'}, K.icon('alert', 18), RD.bt(a), T('Red cell stock is critical. Call donors.'))); });
       var rows = s.types.map(function (x) {
         var pct = Math.min(100, K.pct(x.rbc, x.target));
-        return h('tr', {class: x.state}, h('td', null, RD.bt(x.blood_type, true)), h('td', null, h('b', {class: 'n'}, x.rbc), h('small', {class: 'muted'}, ' / ' + x.target)), h('td', null, h('div', {class: 'lvl'}, h('i', {style: {width: pct + '%'}}))),
-          h('td', null, h('b', {class: 'n'}, x.plasma)), h('td', null, h('b', {class: 'n'}, x.platelets)), h('td', null, x.quarantine), h('td', null, x.expiring), h('td', null, K.badge(RD.stateOf(x.state), x.state === 'critical' ? 'bad' : x.state === 'low' ? 'warn' : 'ok')));
+        return h('tr', {class: x.state}, h('td', {'data-label': T('Type')}, RD.bt(x.blood_type, true)), h('td', {'data-label': T('Red cells')}, h('b', {class: 'n'}, x.rbc), h('small', {class: 'muted'}, ' / ' + x.target)), h('td', {'data-label': T('vs target')}, h('div', {class: 'lvl'}, h('i', {style: {width: pct + '%'}}))),
+          h('td', {'data-label': T('Plasma')}, h('b', {class: 'n'}, x.plasma)), h('td', {'data-label': T('Platelets')}, h('b', {class: 'n'}, x.platelets)), h('td', {'data-label': T('Quarantine')}, x.quarantine), h('td', {'data-label': T('Expiring')}, x.expiring), h('td', {'data-label': T('Status')}, K.badge(RD.stateOf(x.state), x.state === 'critical' ? 'bad' : x.state === 'low' ? 'warn' : 'ok')));
       });
       root.appendChild(h('div', {class: 'tbl-scroll'}, h('table', {class: 'matrix'}, h('thead', null, h('tr', null, [T('Type'), T('Red cells'), T('vs target'), T('Plasma'), T('Platelets'), T('Quarantine'), T('Expiring'), T('Status')].map(function (x) { return h('th', null, x); }))), h('tbody', null, rows))));
       root.appendChild(h('div', {style: {height: '18px'}}));
@@ -124,7 +124,7 @@
       if (r.status === 'pending') buttons.push(K.btn(T('Approve and reserve'), 'primary', act('request/approve', T('Approved. Units reserved (first to expire first).'))), K.btn(T('Reserve what we have'), 'ghost', act('request/approve', T('Partly reserved'), {partial: true})), K.btn(T('Reject'), 'danger', act('request/cancel', T('Request rejected'), {reject: true})));
       if (r.status === 'approved') buttons.push(r.component === 'RBC' ? K.btn(T('Crossmatch'), 'primary', act('request/crossmatch', T('Crossmatch recorded'))) : null, K.btn(T('Issue to hospital'), 'primary', function () { issueModal(id); }), K.btn(T('Cancel request'), 'ghost', act('request/cancel', T('Request cancelled'))));
       if (r.status === 'issued') buttons.push(K.btn(T('Mark delivered'), 'primary', act('request/deliver', T('Delivered. Thank you donors.')), 'truck'));
-      root.appendChild(RD.title(r.code + ' \u00B7 ' + r.hospital, r.city + ' \u00B7 ' + RD.stamp(r.requested_at), h('a', {class: 'btn ghost', href: '#/s/requests'}, T('All requests'))));
+      root.appendChild(RD.title(r.code + ' \u00B7 ' + RD.T(r.hospital), RD.T(r.city) + ' \u00B7 ' + RD.stamp(r.requested_at), h('a', {class: 'btn ghost', href: '#/s/requests'}, T('All requests'))));
       if (!closed) root.appendChild(h('div', {class: 'flow'}, FLOW.map(function (s, i) { return h('span', {class: i < idx ? 'done' : i === idx ? 'on' : ''}, T({pending: 'Pending', approved: 'Approved', issued: 'Issued', delivered: 'Delivered'}[s])); })));
       else root.appendChild(h('div', {class: 'alert bad'}, K.icon('alert', 18), RD.stateBadge(r.status), ' ', r.note || ''));
       root.appendChild(h('div', {class: 'kpis'}, h('div', {class: 'kpi'}, h('small', null, T('Patient') + ' ' + r.patient_ref), RD.bt(r.patient_type, true)), RD.kpi(T('Component'), RD.compName(r.component), '', r.component === 'RBC' ? '#C8102E' : r.component === 'PLASMA' ? '#B7791F' : '#0077A8'), RD.kpi(T('Units needed'), r.units_needed, d.units.length + ' ' + T('reserved'), '#0077A8'), h('div', {class: 'kpi'}, h('small', null, T('Urgency')), RD.urgency(r.urgency), h('em', null, r.requested_by || ''))));
@@ -144,8 +144,8 @@
     RD.get('fridges').then(function (list) {
       root.appendChild(h('div', {class: 'fgrid'}, list.map(function (f) {
         var bad = f.status !== 'ok', last = f.last;
-        return h('div', {class: 'fridge' + (bad ? ' bad' : '')}, h('div', {class: 'row between'}, h('b', null, f.name), RD.stateBadge(bad ? 'alarm' : 'ok')), h('small', null, f.center + ' \u00B7 ' + RD.compName(f.kind)),
-          h('div', {class: 'temp'}, last ? last.temp_c + ' \u00B0C' : '-'), h('small', null, T('Range') + ' ' + f.min_c + ' to ' + f.max_c + ' \u00B0C \u00B7 ' + f.units + ' ' + T('units')),
+        return h('div', {class: 'fridge' + (bad ? ' bad' : '')}, h('div', {class: 'row between'}, h('b', null, f.name), RD.stateBadge(bad ? 'alarm' : 'ok')), h('small', null, RD.T(f.center) + ' \u00B7 ' + RD.compName(f.kind)),
+          h('div', {class: 'temp ltr-code'}, last ? last.temp_c + ' \u00B0C' : '-'), h('small', null, T('Range') + ' ', h('span', {class: 'ltr-code'}, f.min_c + ' \u2013 ' + f.max_c + ' \u00B0C'), ' \u00B7 ' + f.units + ' ' + T('units')),
           f.history.length ? K.spark(f.history.map(function (x) { return x.temp_c; }), bad ? '#C8102E' : '#5E9A3E') : null,
           h('div', {class: 'row'}, K.btn(T('Log temperature'), 'ghost sm', function () { tempModal(f); }), bad ? K.btn(T('Reset'), 'ghost sm', function () { RD.post('fridge/reset', {id: f.id}).then(function () { RD.done(T('Fridge reset')); }).catch(K.fail); }) : null));
       })));
@@ -154,7 +154,7 @@
   };
   function tempModal(f) {
     var t = K.input({type: 'number', step: '0.1', value: (f.min_c + f.max_c) / 2}), n = K.input({value: ''});
-    var m = K.modal(T('Log temperature') + ' \u00B7 ' + f.name, h('div', {class: 'stack'}, K.field(T('Temperature (\u00B0C)'), t, T('Allowed') + ' ' + f.min_c + ' to ' + f.max_c), K.field(T('Note'), n)), [K.btn(T('Cancel'), 'ghost', function () { m.close(); }), K.btn(T('Save'), 'primary', function () {
+    var m = K.modal(T('Log temperature') + ' \u00B7 ' + f.name, h('div', {class: 'stack'}, K.field(T('Temperature (\u00B0C)'), t, T('Allowed') + ' ' + f.min_c + ' \u2013 ' + f.max_c), K.field(T('Note'), n)), [K.btn(T('Cancel'), 'ghost', function () { m.close(); }), K.btn(T('Save'), 'primary', function () {
       RD.post('fridge/temp', {id: f.id, temp_c: parseFloat(t.value), note: n.value}).then(function () { m.close(); RD.done(T('Logged')); RD.loadWhoS(); }).catch(K.fail);
     })]);
   }

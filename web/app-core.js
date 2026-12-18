@@ -40,7 +40,7 @@
   RD.title = function (t, sub, right) { return h('div', {class: 'page-title'}, h('div', null, h('h2', null, t), sub ? h('p', null, sub) : null), right || null); };
   RD.kpi = function (label, value, note, color, cls) { return h('div', {class: 'kpi', style: {'--kc': color || 'var(--accent)'}}, h('small', null, label), h('b', null, value), note ? h('em', {class: cls || ''}, note) : null); };
   RD.empty = function (icon, title, text) { return h('div', {style: {textAlign: 'center', padding: '30px 16px'}}, h('div', {style: {color: 'var(--muted)'}}, K.icon(icon, 40)), h('h3', null, title), h('p', {class: 'muted'}, text || '')); };
-  RD.bt = function (t, big) { return h('span', {class: 'bt' + (big ? ' lg' : '')}, t); };
+  RD.bt = function (t, big) { return h('span', {class: 'bt' + (big ? ' lg' : ''), 'data-i18n-skip': '1'}, t); };
   RD.compName = function (c) { var T = RD.T; return {RBC: T('Red cells'), PLASMA: T('Plasma'), PLATELETS: T('Platelets'), whole: T('Whole blood'), plasma: T('Plasma'), platelets: T('Platelets')}[c] || c; };
   RD.comp = function (c) { return h('span', {class: 'comp c-' + c}, h('i'), RD.compName(c)); };
   RD.tabs = function (items, value, onPick) {
@@ -76,15 +76,30 @@
     K.clear(root);
     function pick(mode) { localStorage.setItem('rd_mode', mode); RD.go(mode === 's' ? 's/dashboard' : mode === 'r' ? 's/requests' : 'd/home'); }
     root.appendChild(h('div', {class: 'gate'}, h('div', {class: 'gate-in'},
-      h('div', {class: 'brand'}, h('span', {class: 'logo'}, K.icon('drop', 20)), 'RedDrop'),
-      h('div', {class: 'drops'}, RD.TYPES.map(function (t) { return RD.bt(t); })),
-      h('h1', null, 'Give blood. ', h('em', null, 'Follow it to a patient.')),
-      h('p', {class: 'lead'}, 'Book a donation, answer the RapidPass questions, track every bag from the arm to the hospital, and keep the shelves full for the people who need them.'),
-      h('div', {class: 'faces'},
-        h('button', {class: 'face f1', type: 'button', onclick: function () { pick('d'); }}, K.icon('heart', 32), h('h2', null, 'I want to donate'), h('p', null, 'Book an appointment, find a blood drive, see your Blood Journey, vitals and badges.'), h('span', {class: 'go'}, 'Open the donor site', K.icon('chevr', 18))),
-        h('button', {class: 'face f2', type: 'button', onclick: function () { pick('s'); }}, K.icon('shield', 32), h('h2', null, 'I work at the blood bank'), h('p', null, 'Screen donors, collect blood, test and release units, watch the fridges and stock.'), h('span', {class: 'go'}, 'Open the blood bank console', K.icon('chevr', 18))),
-        h('button', {class: 'face f3', type: 'button', onclick: function () { pick('r'); }}, K.icon('hospital', 32), h('h2', null, 'I am a hospital'), h('p', null, 'Request red cells, plasma or platelets, follow approval, crossmatch and delivery.'), h('span', {class: 'go'}, 'Open the hospital desk', K.icon('chevr', 18)))),
-      h('div', {class: 'tools'}, K.langPicker(), K.themeButton()))));
+      h('div', {class: 'gate-head'},
+        h('div', {class: 'brand', 'data-i18n-skip': true}, h('span', {class: 'logo'}, K.icon('drop', 20)), 'RedDrop'),
+        h('div', {class: 'gate-tools'}, K.langPicker(), K.themeButton())),
+      h('div', {class: 'gate-hero'},
+        h('div', {class: 'gate-copy'},
+          h('p', {class: 'eyebrow'}, 'Blood bank management'),
+          h('h1', null, 'Give blood. ', h('em', null, 'Follow it to a patient.')),
+          h('p', {class: 'lead'}, 'Book a donation, answer the RapidPass questions, track every bag from the arm to the hospital, and keep the shelves full for the people who need them.'),
+          h('div', {class: 'gate-cta'},
+            h('button', {class: 'btn primary lg', type: 'button', onclick: function () { pick('d'); }}, K.icon('calendar', 18), 'Book a donation'),
+            h('a', {class: 'btn ghost lg', href: '#/d/drives', onclick: function (e) { e.preventDefault(); pick('d'); setTimeout(function () { RD.go('d/drives'); }, 0); }}, K.icon('pin', 18), 'Find a blood drive')),
+          h('div', {class: 'gate-alt'},
+            h('span', {class: 'ask'}, 'Work at a blood bank?'),
+            h('span', {class: 'links'},
+              h('button', {class: 'linkish', type: 'button', onclick: function () { pick('s'); }}, 'Staff console'),
+              h('span', {class: 'sep', 'aria-hidden': 'true'}, '\u00B7'),
+              h('button', {class: 'linkish', type: 'button', onclick: function () { pick('r'); }}, 'Hospital desk')))),
+        h('figure', {class: 'gate-photo'},
+          h('img', {src: 'img/donation.jpg', alt: 'A gloved hand holding a unit of donated blood'}),
+          h('figcaption', null, 'Photo: U.S. Air Force, public domain'))),
+      h('div', {class: 'gate-facts'},
+        h('div', null, h('b', null, '1 donation'), h('small', null, 'can help up to three patients')),
+        h('div', null, h('b', null, '56 days'), h('small', null, 'between whole blood donations')),
+        h('div', null, h('b', null, '8 types'), h('small', null, 'O negative is the universal red cell'))))));
     if (window.I18N) I18N.apply();
   };
 
@@ -95,7 +110,7 @@
     var nav = h('nav', null, DNAV.map(function (n) { return h('a', {href: '#/d/' + n[0], 'data-p': n[0]}, K.icon(n[1], 18), n[2]); }));
     var who = h('button', {class: 'whoami', type: 'button', title: 'Switch donor', onclick: RD.switchDonor}, K.avatar('?', 30), h('span', {id: 'who-name'}, ''));
     var bell = h('a', {class: 'icon-btn bell', href: '#/d/home', title: 'Notifications'}, K.icon('bell', 20), h('span', {class: 'count', id: 'cnt-bell', hidden: true}));
-    root.appendChild(h('header', {class: 'dhead no-print'}, h('div', {class: 'dhead-in'}, h('a', {class: 'brandrow', href: '#/d/home'}, h('span', {class: 'logo'}, K.icon('drop', 18)), 'RedDrop'), nav,
+    root.appendChild(h('header', {class: 'dhead no-print'}, h('div', {class: 'dhead-in'}, h('a', {class: 'brandrow', href: '#/d/home', 'data-i18n-skip': true}, h('span', {class: 'logo'}, K.icon('drop', 18)), 'RedDrop'), nav,
       h('div', {class: 'right'}, bell, K.langPicker(), K.themeButton(), who, h('a', {class: 'icon-btn', href: '#/gate', title: 'Switch side', 'aria-label': 'Switch side', onclick: function () { localStorage.removeItem('rd_mode'); }}, K.icon('swap', 18))))));
     root.appendChild(h('main', {class: 'dmain', id: 'content'}));
     RD.loadWhoD();
@@ -110,9 +125,30 @@
   };
   RD.switchDonor = function () {
     RD.get('who').then(function (w) {
-      var m = K.modal(RD.T('Who is donating?'), h('div', {class: 'list', style: {maxHeight: '60vh', overflow: 'auto'}}, w.donors.slice(0, 40).map(function (c) {
+      var list = h('div', {class: 'list', style: {maxHeight: '52vh', overflow: 'auto'}});
+      var search = h('input', {type: 'search', placeholder: RD.T('Search by name or code'), 'aria-label': RD.T('Search donors')});
+      var m = K.modal(RD.T('Who is donating?'), h('div', {class: 'stack'},
+        h('small', {class: 'muted'}, RD.T('Preview: pick any account to look around. This preview has no sign-in.')),
+        search, list));
+      function row(c) {
         return h('div', {class: 'item', style: {cursor: 'pointer'}, onclick: function () { localStorage.setItem('rd_donor', c.id); m.close(); K.toast(RD.T('Switched donor')); K.refresh(); RD.loadWhoD(); }},
-          K.avatar(c.name, 34), h('div', {class: 'grow'}, h('b', null, c.name), h('small', null, c.code)), RD.bt(c.blood_type), c.id === RD.donor() ? K.badge(RD.T('Active'), 'ok') : null); })));
+          K.avatar(c.name, 34), h('div', {class: 'grow'}, h('b', null, c.name), h('small', null, c.code)), RD.bt(c.blood_type), c.id === RD.donor() ? K.badge(RD.T('Active'), 'ok') : null);
+      }
+      function draw(donors) {
+        K.clear(list);
+        if (!donors.length) { list.appendChild(h('p', {class: 'muted'}, RD.T('No donor matches that search.'))); return; }
+        donors.forEach(function (c) { list.appendChild(row(c)); });
+      }
+      draw(w.donors || []);
+      var t = null;
+      search.addEventListener('input', function () {
+        clearTimeout(t);
+        var q = search.value.trim();
+        t = setTimeout(function () {
+          RD.get('who', {q: q}).then(function (r) { draw(r.donors || []); }).catch(K.fail);
+        }, 250);
+      });
+      search.focus();
     }).catch(K.fail);
   };
   RD.markD = function (page) { K.$$('.dhead nav a').forEach(function (a) { a.classList.toggle('on', a.getAttribute('data-p') === page); }); };
@@ -124,13 +160,13 @@
     K.clear(root);
     var sb = h('aside', {class: 'osb no-print', id: 'osb'});
     function closeSb() { sb.classList.remove('open'); }
-    sb.appendChild(h('div', {class: 'brandrow'}, h('span', {class: 'logo'}, K.icon('drop', 18)), 'RedDrop'));
+    sb.appendChild(h('div', {class: 'brandrow', 'data-i18n-skip': true}, h('span', {class: 'logo'}, K.icon('drop', 18)), 'RedDrop'));
     sb.appendChild(h('button', {class: 'whoami', type: 'button', onclick: RD.switchStaff}, K.avatar('?', 34), h('span', null, h('b', {id: 'who-name'}, ''), h('small', {id: 'who-role'}, ''))));
     sb.appendChild(h('h6', null, 'Blood bank console'));
     SNAV.forEach(function (n) { sb.appendChild(h('a', {class: 'nav', href: '#/s/' + n[0], 'data-p': n[0], onclick: closeSb}, K.icon(n[1], 18), n[2], h('span', {class: 'count', id: 'cnt-' + n[0], hidden: true}))); });
     sb.appendChild(h('div', {class: 'sp'}));
     sb.appendChild(h('div', {class: 'sbtools'}, K.langPicker(), K.themeButton(), h('a', {class: 'icon-btn', href: '#/gate', title: 'Switch side', 'aria-label': 'Switch side', onclick: function () { localStorage.removeItem('rd_mode'); }}, K.icon('swap', 18))));
-    root.appendChild(h('div', {class: 'obar no-print'}, h('button', {class: 'icon-btn', 'aria-label': 'Menu', type: 'button', onclick: function () { sb.classList.toggle('open'); }}, K.icon('menu', 22)), h('b', null, 'RedDrop')));
+    root.appendChild(h('div', {class: 'obar no-print'}, h('button', {class: 'icon-btn', 'aria-label': 'Menu', type: 'button', onclick: function () { sb.classList.toggle('open'); }}, K.icon('menu', 22)), h('b', {'data-i18n-skip': true}, 'RedDrop')));
     root.appendChild(h('div', {class: 'oapp'}, sb, h('main', {class: 'omain', id: 'content'})));
     RD.loadWhoS();
   };

@@ -36,6 +36,9 @@ input[type=text], input[type=search], input[type=number], input[type=date], inpu
 input:focus, select:focus, textarea:focus { border-color: var(--accent); }
 textarea { min-height: 84px; resize: vertical; }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.grid > *, .cols-2 > *, .cols-3 > *, .cols-4 > *, .cols-main > *, .stack > * { min-width: 0; }
+.osb a.nav, .dhead nav a, .dhead .brandrow, .osb .brandrow { min-height: 44px; }
+select, input, textarea { min-width: 0; max-width: 100%; }
 .row { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
 .row.between { justify-content: space-between; }
 .grow { flex: 1; }
@@ -149,6 +152,15 @@ tr.click:hover td { background: var(--head); }
 @media (max-width: 720px) { .cols-2, .cols-4 { grid-template-columns: minmax(0, 1fr); } }
 @media print { .side, .top, .no-print, #toasts { display: none !important; } body { background: #fff; } }
 
+@media (max-width: 900px) {
+  .btn, .icon-btn, .chip, .slot, .daybtn, .yn button, a.nav, .dhead nav a, .pager a, .pal-list li { min-height: 44px; }
+  .icon-btn { width: 44px; height: 44px; }
+  input[type=text], input[type=search], input[type=number], input[type=date], input[type=time], input[type=month], input[type=tel], input[type=email], input[type=password], select, textarea { min-height: 44px; }
+  .whoami, .dhead .brandrow, .osb .brandrow, .alert a, .tbl a, .qcard a { min-height: 44px; }
+  .whoami { min-width: 44px; }
+  .alert a, .tbl a, .qcard a { display: inline-flex; align-items: center; }
+}
+
 /* phone width: stop being a table, stack each row as a small block */
 @media (max-width: 560px) {
   .tbl-scroll { overflow: visible; }
@@ -164,4 +176,13 @@ tr.click:hover td { background: var(--head); }
   .tbl td:empty { display: none; }
   .tbl td.right { text-align: start; }
   .tbl tbody tr.click:hover td { background: transparent; }
+  .tbl-scroll > table, .tbl-scroll > table thead, .tbl-scroll > table tbody, .tbl-scroll > table tr, .tbl-scroll > table td { display: block; width: 100%; }
+  .tbl-scroll > table thead { display: none; }
+  .tbl-scroll > table tbody tr { border: 1px solid var(--line); border-radius: 12px; margin-bottom: 10px; background: var(--card); overflow: hidden; }
+  .tbl-scroll > table tbody tr:last-child td { border-bottom: 1px solid var(--line); }
+  .tbl-scroll > table td { display: grid; grid-template-columns: minmax(0, 42%) minmax(0, 1fr); gap: 10px; align-items: baseline; padding: 8px 12px; border-bottom: 1px solid var(--line); text-align: start; }
+  .tbl-scroll > table td:last-child { border-bottom: 0; }
+  .tbl-scroll > table td::before { content: attr(data-label); font-size: 12px; font-weight: 650; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .tbl-scroll > table td:empty { display: none; }
+  .tbl td .bt, .tbl td .badge, .tbl td .btn, .tbl td .comp, .tbl-scroll > table td .bt, .tbl-scroll > table td .badge, .tbl-scroll > table td .btn, .tbl-scroll > table td .comp { justify-self: start; }
 }

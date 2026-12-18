@@ -7,6 +7,17 @@
   try { lang = localStorage.getItem(KEY) || (navigator.language || 'en').slice(0, 2); } catch (e) {}
   if (!D.names[lang]) lang = 'en';
   var ATTRS = ['placeholder', 'title', 'aria-label'], busy = false;
+  var CODE = /^(A|B|AB|O)\s?[+-]$/;
+  /* Agreed names never change with language: a product or brand name stays exactly as agreed,
+     in Latin script, in every language. Anything listed here is shielded from translation. */
+  var BRANDS = ['RedDrop'], SH = /\u0003(\d+)\u0004/g;
+  function shield(s) {
+    var keep = [];
+    BRANDS.forEach(function (b) { if (s.indexOf(b) >= 0) s = s.split(b).join('\u0003' + (keep.push(b) - 1) + '\u0004'); });
+    return {s: s, keep: keep};
+  }
+  function isCode(x) { return CODE.test(String(x).trim()); }
+  function protectedNode(n) { var el = n.parentElement; return !!(el && el.closest && el.closest('[data-i18n-skip]')); }
   var I18N = window.I18N = {names: D.names, lang: lang};
   /* Texts built at run time ("Adjust Tomato", "5 min left", "3 tickets are late") have no exact entry.
      Fallback: translate the known fixed pieces (D.frag) and any known words between them, keep names and numbers. */
@@ -22,6 +33,7 @@
   }
   var EDGE = /^([\s\d.,:;()\-\u2013\/%+$#!?\u00b7\u2022*]*)([\s\S]*?)([\s\d.,:;()\-\u2013\/%+$#!?\u00b7\u2022*]*)$/;
   function chunk(x) {
+    if (isCode(x)) return x;
     var e = EDGE.exec(x); if (!e || !e[2]) return x;
     var m = D.data[lang], t = m && m[e[2]];
     return t ? e[1] + t + e[3] : x;
@@ -32,7 +44,8 @@
       var p = parts[i], m = /^((?:[A-Z]{1,6}-?\d+[\w-]*\s+)+)([\s\S]+)$/.exec(p), pre = '';
       if (m) { pre = m[1]; p = m[2]; }
       var o = chunk(p);
-      if (o !== p) { hit = true; parts[i] = pre + o; }
+      if (o === p) return null;   /* one unknown piece: leave the whole line alone, never half-translate */
+      hit = true; parts[i] = pre + o;
     }
     return hit ? parts.join('') : null;
   }
@@ -60,11 +73,14 @@
   }
   function tr(s) {
     var m = D.data[lang]; if (m && m[s]) return m[s];
-    var f = frag(s), o = tok(f || s);
+    var sh = shield(s), o = frag(sh.s);
+    if (!o) return null;          /* nothing is better than a sentence with two words swapped into Arabic */
+    if (sh.keep.length) o = o.replace(SH, function (x, i) { return sh.keep[+i]; });
     return o !== s ? o : null;
   }
-  I18N.t = function (s) { return lang === 'en' ? s : (tr(String(s).trim()) || s); };
+  I18N.t = function (s) { return lang === 'en' || isCode(s) ? s : (tr(String(s).trim()) || s); };
   function doText(n) {
+    if (protectedNode(n)) return;
     var cur = n.nodeValue;
     if (n.__last !== cur) n.__en = cur;
     var orig = n.__en, trimmed = orig.trim();

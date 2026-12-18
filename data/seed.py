@@ -21,7 +21,7 @@ FIRST = ["Ahmed", "Mohamed", "Mahmoud", "Omar", "Youssef", "Karim", "Hassan", "A
 LAST = ["Hassan", "Ibrahim", "Mansour", "Adel", "Fathy", "Nabil", "Gaber", "Saeed", "Morsy", "Ashraf", "Lotfy", "Farouk", "Samir", "Younes", "Ramadan", "Aziz", "Mahmoud", "Hegazy", "Tawfik", "Sobhy", "Wahba", "Anwar", "Shawky", "Fouad", "Kamel", "Selim", "Rizk", "Zaki", "Habib", "Emad"]
 FEMALE = {"Nour", "Salma", "Mariam", "Nadia", "Layla", "Hana", "Farah", "Dina", "Rana", "Yara", "Aya", "Jana", "Reem", "Lina", "Mai", "Sara", "Heba", "Noha", "Rania", "Mona"}
 TYPE_WEIGHTS = [("O+", 37), ("A+", 28), ("B+", 18), ("AB+", 6), ("O-", 4), ("A-", 3), ("B-", 3), ("AB-", 1)]
-CENTERS = [("Cairo Central Blood Bank", "Cairo", "12 Qasr El Aini St, Cairo", "+20 2 2794 0001", 8, 17, 6, 30.0444, 31.2357), ("Alexandria Donation Center", "Alexandria", "45 Corniche Rd, Alexandria", "+20 3 486 0002", 9, 18, 4, 31.2001, 29.9187), ("Giza Community Center", "Giza", "8 Pyramids Rd, Giza", "+20 2 3568 0003", 9, 16, 3, 30.0131, 31.2089)]
+CENTERS = [("Cairo Central Blood Bank", "Cairo", "12 Qasr El Aini St, Cairo", "000 1000 0001", 8, 17, 6, 30.0444, 31.2357), ("Alexandria Donation Center", "Alexandria", "45 Corniche Rd, Alexandria", "000 1000 0002", 9, 18, 4, 31.2001, 29.9187), ("Giza Community Center", "Giza", "8 Pyramids Rd, Giza", "000 1000 0003", 9, 16, 3, 30.0131, 31.2089)]
 HOSPITALS = [("Nile General Hospital", "Cairo", "Dr. Samia Fouad", 6, "teaching"), ("Alexandria University Hospital", "Alexandria", "Dr. Hany Rizk", 220, "teaching"), ("Giza Children's Hospital", "Giza", "Dr. Mona Selim", 14, "children"), ("Delta Trauma Center", "Tanta", "Dr. Amr Wahba", 95, "trauma"), ("Heliopolis Cancer Institute", "Cairo", "Dr. Layla Anwar", 18, "oncology"), ("Suez Canal Hospital", "Ismailia", "Dr. Karim Emad", 130, "general")]
 STAFF = [("Dr. Nadia Hassan", "Medical director", 1), ("Omar Khaled", "Lab technician", 1), ("Salma Ibrahim", "Phlebotomist", 1), ("Tamer Gaber", "Nurse", 1), ("Hana Saeed", "Lab technician", 2), ("Youssef Adel", "Phlebotomist", 2), ("Mariam Fathy", "Nurse", 3), ("Karim Nabil", "Inventory manager", 1)]
 LEVELS = {"O+": (40, 12), "O-": (14, 5), "A+": (30, 9), "A-": (8, 3), "B+": (20, 6), "B-": (6, 2), "AB+": (8, 3), "AB-": (4, 1)}
@@ -67,7 +67,7 @@ def seed(path: str) -> None:
             nm = {"RBC": "Red cell fridge", "PLASMA": "Plasma freezer", "PLATELETS": "Platelet agitator"}[kind]
             db.insert("fridges", {"name": f"{nm} {cid}", "center_id": cid, "kind": kind, "min_c": lo, "max_c": hi, "capacity": 120, "status": "ok"})
     for n, city, contact, km, tier in HOSPITALS:
-        db.insert("hospitals", {"name": n, "city": city, "contact": contact, "phone": "+20 2 " + str(rnd.randint(2000, 3999)) + " " + str(rnd.randint(1000, 9999)), "tier": tier, "distance_km": km})
+        db.insert("hospitals", {"name": n, "city": city, "contact": contact, "phone": "000 " + str(rnd.randint(1000, 9999)) + " " + str(rnd.randint(1000, 9999)), "tier": tier, "distance_km": km})
     # donors
     types = [t for t, w in TYPE_WEIGHTS for _ in range(w)]
     used: set[str] = set()
@@ -83,7 +83,7 @@ def seed(path: str) -> None:
         birth = (real_now - timedelta(days=age * 365 + rnd.randint(0, 360))).strftime("%Y-%m-%d")
         weight = round(rnd.uniform(52, 66) if sex == "F" else rnd.uniform(62, 98), 1)
         joined = (real_now - timedelta(days=rnd.randint(30, 700))).strftime("%Y-%m-%d")
-        donors.append(db.insert("donors", {"code": hub.new_code("D", "donors", 5), "name": nm, "email": nm.lower().replace(" ", ".") + "@mail.example", "phone": "+20 10" + str(rnd.randint(10000000, 99999999)), "birth_date": birth[:10], "sex": sex, "weight_kg": weight,
+        donors.append(db.insert("donors", {"code": hub.new_code("D", "donors", 5), "name": nm, "email": nm.lower().replace(" ", ".") + "@mail.example", "phone": "000" + str(rnd.randint(10000000, 99999999)), "birth_date": birth[:10], "sex": sex, "weight_kg": weight,
                                            "blood_type": rnd.choice(types), "city": rnd.choice(["Cairo", "Cairo", "Giza", "Alexandria"]), "joined": joined, "pin": "1234"}))
     # make donor 1 a regular O+ donor with a nice history, donor 2 a rare O- donor
     db.update("donors", 1, {"name": "Ahmed Sakr", "email": "ahmed.sakr@mail.example", "blood_type": "O+", "sex": "M", "weight_kg": 78.0, "birth_date": "2000-04-11"})

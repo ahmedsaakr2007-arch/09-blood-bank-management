@@ -32,7 +32,7 @@
     root.appendChild(RD.title(T('Campaigns'), T('Call donors by blood type when stock runs low.'), K.btn(T('New campaign'), 'primary', function () { campaignForm(); }, 'megaphone')));
     Promise.all([RD.get('campaigns'), RD.get('stock')]).then(function (r) {
       var low = r[1].types.filter(function (x) { return x.state !== 'ok'; });
-      if (low.length) root.appendChild(h('div', {class: 'alert warn'}, K.icon('alert', 18), T('Needs donors') + ': ' + low.map(function (x) { return x.blood_type; }).join(', ')));
+      if (low.length) root.appendChild(h('div', {class: 'alert warn'}, K.icon('alert', 18), T('Needs donors') + ': ' + low.map(function (x) { return '\u2066' + x.blood_type + '\u2069'; }).join(', ')));
       root.appendChild(h('div', {class: 'list'}, r[0].map(function (c) { return h('div', {class: 'item'}, K.icon('megaphone', 22), h('div', {class: 'grow'}, h('b', null, c.title), h('small', null, c.body + ' \u00B7 ' + RD.stamp(c.posted_at))), c.blood_type ? RD.bt(c.blood_type) : K.badge(T('Everyone'), 'info')); })));
       if (window.I18N) I18N.apply();
     }).catch(K.fail);

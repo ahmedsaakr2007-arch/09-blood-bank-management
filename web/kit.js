@@ -107,7 +107,15 @@
       });
     });
   };
-  K.fail = function (e) { K.toast(e && e.message ? e.message : String(e), 'error'); };
+  K.fail = function (e) {
+    K.toast(e && e.message ? e.message : String(e), 'error');
+    /* A failed request must never leave the content area as an empty grey box. */
+    var m = document.querySelector('#content > .view') || document.getElementById('content');
+    if (!m || m.children.length) return;
+    var T = (window.RD && RD.T) || function (x) { return x; };
+    m.appendChild(K.card(T('This page could not be shown. Please try again.'), K.h('div', {class: 'stack'},
+      K.btn(T('Try again'), 'primary', function () { K.refresh(); }))));
+  };
 
   /* -------------------------------------------------------------- toasts */
   K.toast = function (msg, kind) {

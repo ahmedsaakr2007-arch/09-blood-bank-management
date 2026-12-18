@@ -68,7 +68,7 @@ def build_routes(hub: RedDropHub) -> dict[str, Callable[[dict, dict], Any]]:
         return hub.new_request(_int(b.get("hospital_id")), b.get("patient_ref", ""), b.get("patient_type", ""), b.get("component", ""), _int(b.get("units_needed")), b.get("urgency", "routine"), b.get("needed_by", ""), b.get("note", ""))
 
     routes: dict[str, Callable[[dict, dict], Any]] = {
-        "/api/who": lambda q, b: hub.who(),
+        "/api/who": lambda q, b: hub.who(q.get("q", "")),
         "/api/lookups": lambda q, b: hub.lookups(),
         "/api/search": lambda q, b: hub.search(q.get("q", "")),
         "/api/settings": lambda q, b: hub.get_settings(),

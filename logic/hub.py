@@ -11,8 +11,12 @@ from logic.requests import Requests
 
 class RedDropHub(Requests):
     # ------------------------------------------------------------ sessions and lookups
-    def who(self) -> dict[str, Any]:
-        donors = self.db.rows("SELECT id, name, code, blood_type FROM donors ORDER BY id LIMIT 12")
+    def who(self, q: str = "") -> dict[str, Any]:
+        if q:
+            like = f"%{q.strip()}%"
+            donors = self.db.rows("SELECT id, name, code, blood_type FROM donors WHERE name LIKE ? OR code LIKE ? ORDER BY name LIMIT 50", [like, like])
+        else:
+            donors = self.db.rows("SELECT id, name, code, blood_type FROM donors ORDER BY id LIMIT 50")
         return {"staff": self.db.rows("SELECT s.id, s.name, s.role, c.name AS center FROM staff s LEFT JOIN centers c ON c.id = s.center_id WHERE s.active = 1 ORDER BY s.id"), "donors": donors,
                 "hospitals": self.db.rows("SELECT id, name, city FROM hospitals ORDER BY id")}
 

@@ -22,6 +22,18 @@ WEB = os.path.join(PROJECT, "web")
 _LOCK = threading.Lock()
 _STATE = {}
 
+SECURITY_HEADERS = [
+    ("X-Content-Type-Options", "nosniff"),
+    ("X-Frame-Options", "DENY"),
+    ("Referrer-Policy", "strict-origin-when-cross-origin"),
+    ("Strict-Transport-Security", "max-age=31536000; includeSubDomains"),
+    ("Content-Security-Policy",
+     "default-src 'none'; script-src 'self' 'sha256-S4xV+q19kIzM6+EHAi8Ju0HyfLrTWko+l9WySiBGbGg='; "
+     "style-src 'self' 'unsafe-inline'; "
+     "img-src 'self' data:; font-src 'self'; connect-src 'self'; "
+     "base-uri 'none'; form-action 'self'; frame-ancestors 'none'"),
+]
+
 
 def routes():
     if "routes" not in _STATE:
@@ -34,7 +46,8 @@ def routes():
 
 
 def _send(start_response, status, payload, ctype):
-    start_response(status, [("Content-Type", ctype), ("Content-Length", str(len(payload)))])
+    headers = [("Content-Type", ctype), ("Content-Length", str(len(payload)))] + SECURITY_HEADERS
+    start_response(status, headers)
     return [payload]
 
 
@@ -55,6 +68,14 @@ def _static(environ, start_response, path):
 
 
 def application(environ, start_response):
+    if environ.get("wsgi.url_scheme") == "http":
+        target = "https://" + environ.get("HTTP_HOST", "") + (environ.get("PATH_INFO", "/") or "/")
+        query = environ.get("QUERY_STRING", "")
+        if query:
+            target += "?" + query
+        headers = [("Location", target), ("Content-Length", "0")] + SECURITY_HEADERS
+        start_response("301 Moved Permanently", headers)
+        return [b""]
     path = environ.get("PATH_INFO", "/") or "/"
     if path.startswith("/api/"):
         name = path[5:].strip("/")
@@ -75,7 +96,7 @@ def application(environ, start_response):
                 result = handler(query, body)
         except ValidationError as exc:
             return _json(start_response, 400, {"error": str(exc)})
-        except Exception as exc:
-            return _json(start_response, 500, {"error": "Something went wrong: %s" % exc})
+        except Exception:
+            return _json(start_response, 500, {"error": "Something went wrong"})
         return _json(start_response, 200, result)
     return _static(environ, start_response, path)

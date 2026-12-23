@@ -72,9 +72,35 @@
   RD.lookups = function () { return RD.cache ? Promise.resolve(RD.cache) : RD.get('lookups').then(function (l) { RD.cache = l; return l; }); };
 
   /* ------------------------------------------------------------ gate */
+  /* ------------------------------------------------------- demo sign-in */
+  RD.signin = function (root, onOk) {
+    var T = (RD.T || function (x) { return x; }), user = 'demo', pass = '', msg = h('div', {class: 'res', hidden: true});
+    function submit() {
+      K.api('signin', {user: user, pass: pass}).then(function () { onOk(); }).catch(function (e) {
+        msg.hidden = false; msg.textContent = (e && e.message) || 'Wrong username or password.';
+      });
+    }
+    var userIn = h('input', {class: 'input', value: user, 'aria-label': 'Username', oninput: function (e) { user = e.target.value; }});
+    var passIn = h('input', {class: 'input', type: 'password', 'aria-label': 'Password', oninput: function (e) { pass = e.target.value; }, onkeydown: function (e) { if (e.key === 'Enter') submit(); }});
+    K.clear(root);
+    root.appendChild(h('div', {class: 'gate'}, h('div', {class: 'gate-in', style: {maxWidth: '420px'}},
+      h('div', {class: 'brand'}, 'RedDrop'),
+      h('h1', {style: {fontSize: '28px'}}, T('Sign in')),
+      h('div', {class: 'stack'}, K.field(T('Username'), userIn), K.field(T('Password'), passIn),
+        h('button', {class: 'btn primary', type: 'button', onclick: submit}, T('Sign in')), msg),
+      h('p', {style: {margin: '14px 0 0', fontSize: '13px', color: 'var(--muted)'}}, 'Demo account: demo \u00b7 demo1234'),
+      h('div', {class: 'row', style: {marginTop: '14px'}}, h('a', {class: 'btn ghost', href: '#/gate'}, T('Back'))))));
+    if (window.I18N) I18N.apply();
+    passIn.focus();
+  };
+
   RD.gate = function (root) {
     K.clear(root);
-    function pick(mode) { localStorage.setItem('rd_mode', mode); RD.go(mode === 's' ? 's/dashboard' : mode === 'r' ? 's/requests' : 'd/home'); }
+    function pick(mode) {
+      if (["s"].indexOf(mode) >= 0 && sessionStorage.getItem('rd_auth') !== '1') {
+        return RD.signin(root, function () { sessionStorage.setItem('rd_auth', '1'); pick(mode); });
+      }
+ localStorage.setItem('rd_mode', mode); RD.go(mode === 's' ? 's/dashboard' : mode === 'r' ? 's/requests' : 'd/home'); }
     root.appendChild(h('div', {class: 'gate'}, h('div', {class: 'gate-in'},
       h('div', {class: 'gate-head'},
         h('div', {class: 'brand', 'data-i18n-skip': true}, h('span', {class: 'logo'}, K.icon('drop', 20)), 'RedDrop'),

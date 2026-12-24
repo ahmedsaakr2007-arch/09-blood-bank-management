@@ -126,7 +126,8 @@
         h('div', null, h('b', null, '1 donation'), h('small', null, 'can help up to three patients')),
         h('div', null, h('b', null, '56 days'), h('small', null, 'between whole blood donations')),
         h('div', null, h('b', null, '8 types'), h('small', null, 'O negative is the universal red cell'))))));
-    if (window.I18N) I18N.apply();
+        root.querySelector('.gate-copy').appendChild(h('p', {class: 'demo-line', style: {margin: '14px 0 0', fontSize: '13px', color: 'var(--muted)'}}, 'Demo account: demo \u00b7 demo1234'));
+if (window.I18N) I18N.apply();
   };
 
   /* ------------------------------------------------------------ donor shell */

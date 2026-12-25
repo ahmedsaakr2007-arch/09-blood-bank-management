@@ -13,6 +13,11 @@
     f.appendChild(a);
     f.appendChild(document.createTextNode(' \u00B7 ' + new Date().getFullYear()));
     mount.appendChild(f);
+    if (window.MutationObserver) {
+      new MutationObserver(function () {
+        if (f.parentNode === mount && mount.lastChild !== f) mount.appendChild(f);
+      }).observe(mount, {childList: true});
+    }
   }
 
   var RD = window.RD, shellMode = '', seq = 0;

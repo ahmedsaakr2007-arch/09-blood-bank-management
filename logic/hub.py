@@ -116,7 +116,8 @@ class RedDropHub(Requests):
         counts = {r["day"]: r["n"] for r in self.db.rows("SELECT substr(at, 1, 10) AS day, COUNT(*) AS n FROM donations WHERE at >= ? GROUP BY day", [days[0]])}
         by_type = self.db.rows("SELECT blood_type, COUNT(*) AS n FROM donors GROUP BY blood_type ORDER BY n DESC")
         return {"stock": st, "today": {"appointments": self.db.value("SELECT COUNT(*) FROM appointments WHERE day = ? AND status != 'cancelled'", [today]), "checked_in": self.db.value("SELECT COUNT(*) FROM appointments WHERE day = ? AND status = 'checked_in'", [today]),
-                                        "donated": self.db.value("SELECT COUNT(*) FROM donations WHERE substr(at, 1, 10) = ?", [today]), "deferred": self.db.value("SELECT COUNT(*) FROM appointments WHERE day = ? AND status = 'deferred'", [today])},
+                                        "donated": self.db.value("SELECT COUNT(*) FROM donations WHERE substr(at, 1, 10) = ?", [today]), "deferred": self.db.value("SELECT COUNT(*) FROM appointments WHERE day = ? AND status = 'deferred'", [today]),
+                                        "waiting": self.db.value("SELECT COUNT(*) FROM appointments WHERE day = ? AND status IN ('booked','checked_in')", [today])},
                 "pending_tests": self.db.value("SELECT COUNT(*) FROM donations WHERE status = 'collected'"), "pending_requests": self.db.value("SELECT COUNT(*) FROM requests WHERE status = 'pending'"),
                 "emergency": self.db.rows("SELECT r.*, h.name AS hospital FROM requests r JOIN hospitals h ON h.id = r.hospital_id WHERE r.status IN ('pending','approved') AND r.urgency = 'emergency' ORDER BY r.requested_at"),
                 "donations_14d": [{"day": d, "n": counts.get(d, 0)} for d in days], "donors_by_type": by_type, "drives": self.drives("upcoming")[:4],

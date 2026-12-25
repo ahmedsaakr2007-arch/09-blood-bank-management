@@ -205,7 +205,7 @@ if (window.I18N) I18N.apply();
       var r = document.getElementById('who-role'); if (r) r.textContent = RD.T(me.role);
       var b = K.$('.osb .whoami'); if (b && b.firstChild) b.replaceChild(K.avatar(me.name, 34), b.firstChild);
     }).catch(function () {});
-    RD.get('dashboard').then(function (d) { setCount('tests', d.pending_tests); setCount('requests', d.pending_requests); setCount('queue', d.today.appointments - d.today.donated - d.today.deferred); setCount('stock', d.stock.alerts.length); setCount('fridges', d.fridge_alerts.length); }).catch(function () {});
+    RD.get('dashboard').then(function (d) { setCount('tests', d.pending_tests); setCount('requests', d.pending_requests); setCount('queue', d.today.waiting); setCount('stock', d.stock.alerts.length); setCount('fridges', d.fridge_alerts.length); }).catch(function () {});
   };
   RD.switchStaff = function () {
     RD.get('who').then(function (w) {

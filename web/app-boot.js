@@ -4,6 +4,17 @@
    an empty grey box while it waits. */
 (function () {
   'use strict';
+  function foot(mount) {
+    var f = document.createElement('footer');
+    f.className = 'appfoot no-print';
+    var a = document.createElement('a');
+    a.href = '/';
+    a.textContent = 'RedDrop';
+    f.appendChild(a);
+    f.appendChild(document.createTextNode(' \u00B7 ' + new Date().getFullYear()));
+    mount.appendChild(f);
+  }
+
   var RD = window.RD, shellMode = '', seq = 0;
   function root() { return document.getElementById('root'); }
   function parts() { return (location.hash || '').replace(/^#\/?/, '').split('/'); }
@@ -47,6 +58,7 @@
     view.classList.remove('enter'); void view.offsetWidth; view.classList.add('enter');
     var mine = ++seq;
     try { fn(view); } catch (e) { K.fail(e); notice(view, 'This page could not be shown. Please try again.', true); }
+    foot(view);
     setTimeout(function () {
       if (mine === seq && view.isConnected && !view.children.length) notice(view, 'This page is taking too long to load. Please try again.', true);
     }, 12000);

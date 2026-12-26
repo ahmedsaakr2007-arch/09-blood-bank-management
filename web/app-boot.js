@@ -85,8 +85,24 @@
     if (r && !r.children.length) { try { shellMode = ''; RD.gate(r); } catch (e) {} }
   });
   window.addEventListener('unhandledrejection', function (e) { if (e && e.reason) K.fail(e.reason); });
-  window.addEventListener('hashchange', route);
+  window.addEventListener('hashchange', function () { route(); brand(); });
   K.refresh = route;
-  function start() { route(); if (window.I18N) I18N.apply(); }
+  /* The console shows the bank's own name, from its settings, not a literal in the shell. */
+  var brandName = null;
+  function brand() {
+    function paint(name) {
+      K.$$('.brandrow').forEach(function (el) {
+        var n = el.lastChild;
+        if (n && n.nodeType === 3) n.nodeValue = ' ' + name;
+      });
+    }
+    if (brandName) { paint(brandName); return; }
+    RD.get('settings').then(function (s) {
+      if (!s || !s.bank) return;
+      brandName = s.bank;
+      paint(brandName);
+    }).catch(function () {});
+  }
+  function start() { route(); brand(); if (window.I18N) I18N.apply(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();

@@ -340,7 +340,7 @@ bdi, .ltr-code { direction: ltr; unicode-bidi: isolate; }
 .appfoot a:hover { text-decoration: underline; }
 
 /* nav fits on one row above the phone breakpoint: icons give way to labels */
-@media (min-width: 801px) { .dhead nav a { padding: 9px 12px; } .dhead nav a .ico { display: none; } }
+@media (min-width: 801px) { .dhead nav { gap: 0; } .dhead nav a { padding: 9px 9px; } .dhead nav a .ico { display: none; } }
 /* every control clears a 44px tap target, not only the ones inside the narrow-screen block */
 .btn, .icon-btn, .chip, a.nav, .dhead nav a { min-height: 44px; }
 .icon-btn { min-width: 44px; }

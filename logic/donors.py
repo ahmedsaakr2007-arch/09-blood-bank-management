@@ -38,6 +38,14 @@ class Donors(Base):
     # ------------------------------------------------------------ eligibility
     def eligibility(self, donor_id: int, kind: str = "whole", day: str | None = None) -> dict[str, Any]:
         d = self.donor(donor_id)
+        last = self.db.row("SELECT at, kind FROM donations WHERE donor_id = ? ORDER BY at DESC LIMIT 1", [d["id"]])
+        return self.rule(d, last, kind, day)
+
+    def rule(self, d: dict[str, Any], last: dict[str, Any] | None, kind: str = "whole", day: str | None = None) -> dict[str, Any]:
+        """The eligibility rule itself, from a donor row and that donor's last donation.
+
+        Kept separate from the lookup so a list of donors can be judged from one query for all of
+        their last donations instead of two queries each."""
         day = day or self.today()
         reasons: list[str] = []
         rules: list[str] = []
@@ -50,7 +58,7 @@ class Donors(Base):
             reasons.append("Permanently deferred: " + (d["deferral_reason"] or "medical reason") + "."); rules.append("R6")
         elif d["deferred_until"] and d["deferred_until"] > day:
             reasons.append("Temporarily deferred until " + nice_day(d["deferred_until"]) + "."); rules.append("R6")
-        nxt = self.next_eligible(d, kind)
+        nxt = self.next_date(d, last, kind)
         if nxt and nxt > day:
             reasons.append("The next " + KIND_WORD.get(kind, kind) + " donation is possible from " + nice_day(nxt) + "."); rules.append("R3")
         return {"ok": not reasons, "reasons": reasons, "rules": rules, "next_date": nxt, "age": age}
@@ -58,6 +66,9 @@ class Donors(Base):
     def next_eligible(self, d: dict[str, Any], kind: str = "whole") -> str | None:
         """R3 / R20: the first day the donor may give this kind of donation again."""
         last = self.db.row("SELECT at, kind FROM donations WHERE donor_id = ? ORDER BY at DESC LIMIT 1", [d["id"]])
+        return self.next_date(d, last, kind)
+
+    def next_date(self, d: dict[str, Any], last: dict[str, Any] | None, kind: str = "whole") -> str | None:
         best = None
         if last:
             if last["kind"] == "whole":
@@ -70,6 +81,17 @@ class Donors(Base):
         if d["deferred_until"] and (best is None or d["deferred_until"] > best):
             best = d["deferred_until"]
         return best
+
+    def last_donations(self, ids: list[int]) -> dict[int, dict[str, Any]]:
+        """One query for the newest donation of every donor in the list."""
+        if not ids:
+            return {}
+        marks = ",".join("?" for _ in ids)
+        rows = self.db.rows(f"SELECT donor_id, at, kind FROM donations WHERE donor_id IN ({marks}) ORDER BY at DESC", list(ids))
+        newest: dict[int, dict[str, Any]] = {}
+        for r in rows:
+            newest.setdefault(r["donor_id"], r)
+        return newest
 
     # ------------------------------------------------------------ donors
     def donors(self, q: str = "", blood_type: str = "", status: str = "", city: str = "") -> list[dict[str, Any]]:
@@ -85,9 +107,10 @@ class Donors(Base):
             args.append(f"%{city}%")
         rows = self.db.rows(sql + " ORDER BY name", args)
         today = self.today()
+        last = self.last_donations([r["id"] for r in rows])
         out = []
         for d in rows:
-            e = self.eligibility(d["id"], "whole", today)
+            e = self.rule(d, last.get(d["id"]), "whole", today)
             d["eligible"] = e["ok"]
             d["next_date"] = e["next_date"]
             d["age"] = e["age"]

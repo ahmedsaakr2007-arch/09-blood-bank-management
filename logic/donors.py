@@ -105,14 +105,26 @@ class Donors(Base):
         if city:
             sql += " AND city LIKE ?"
             args.append(f"%{city}%")
-        rows = self.db.rows(sql + " ORDER BY name", args)
+        rows = self.db.rows(sql, args)
+        # a register reads by surname; split for sorting only, the name stays one string
+        rows.sort(key=lambda r: (r["name"].split()[-1], r["name"].split()[0]))
         today = self.today()
         last = self.last_donations([r["id"] for r in rows])
         out = []
         for d in rows:
-            e = self.rule(d, last.get(d["id"]), "whole", today)
-            d["eligible"] = e["ok"]
-            d["next_date"] = e["next_date"]
+            # judge every kind, not just whole blood, and show the earliest date a donor may give:
+            # the list must never tell a manager a donor is later than the donor's own file says
+            lastd = last.get(d["id"])
+            e = self.rule(d, lastd, "whole", today)
+            soonest = e["next_date"]
+            ok = e["ok"]
+            for k in ("platelets", "plasma"):
+                ek = self.rule(d, lastd, k, today)
+                ok = ok or ek["ok"]
+                if ek["next_date"] and (soonest is None or ek["next_date"] < soonest):
+                    soonest = ek["next_date"]
+            d["eligible"] = ok
+            d["next_date"] = None if ok else soonest
             d["age"] = e["age"]
             d.pop("pin", None)
             if status == "eligible" and not e["ok"] or status == "deferred" and not (d["permanent_deferral"] or (d["deferred_until"] and d["deferred_until"] > today)):

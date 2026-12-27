@@ -67,14 +67,15 @@ a.btn, a.btn:hover { text-decoration: none; }
 .dhead { background: var(--bar); color: var(--bar-ink); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 60; }
 .dhead-in { max-width: 1180px; margin: 0 auto; display: flex; align-items: center; gap: 18px; padding: 10px 20px; }
 .dhead .brandrow { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 20px; color: var(--bar-ink); text-decoration: none; }
-.dhead nav { display: flex; gap: 2px; flex: 1; overflow-x: auto; }
+.dhead nav { display: flex; gap: 2px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+.dhead nav::-webkit-scrollbar { display: none; }
 .dhead nav a { padding: 9px 14px; border-radius: 999px; font-weight: 700; color: var(--bar-ink); text-decoration: none; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
 .dhead nav a:hover { background: var(--bar-soft); } .dhead nav a.on { background: var(--accent-soft); color: var(--soft-ink); }
 .dhead .right { display: flex; align-items: center; gap: 6px; }
 .dhead .whoami { display: flex; align-items: center; gap: 8px; background: var(--bar-soft); color: var(--bar-ink); border: 0; border-radius: 999px; padding: 4px 12px 4px 4px; cursor: pointer; font-weight: 700; }
 .dhead .bell { position: relative; } .dhead .bell .count { position: absolute; top: 0; inset-inline-end: 0; background: var(--accent); color: var(--on-accent); font-size: 14px; font-weight: 800; border-radius: 999px; padding: 0 5px; }
 .dmain { max-width: 1180px; margin: 0 auto; padding: 22px 20px 70px; }
-@media (max-width: 800px) { .dhead-in { flex-wrap: wrap; gap: 8px; padding: 8px 12px; } .dhead nav { order: 3; flex-basis: 100%; } .dhead .whoami span { display: none; } .dmain { padding: 14px 12px 50px; } }
+@media (max-width: 800px) { .dhead-in { flex-wrap: wrap; gap: 8px; padding: 8px 12px; } .dhead nav { order: 3; flex-basis: 100%; } .dhead .whoami #who-name { display: none; } .dmain { padding: 14px 12px 50px; } }
 .hero { background: #C8102E; color: #FFFFFF; border-radius: 16px; padding: 26px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; }
 small { font-size: 14px; }
 .hero h1, .hero h2, .hero h3, .hero p, .hero small { color: #FFFFFF; } .hero h1, .hero h2 { font-size: 30px; margin-bottom: 6px; } .hero p { opacity: .95; }
@@ -337,3 +338,9 @@ bdi, .ltr-code { direction: ltr; unicode-bidi: isolate; }
 .appfoot { margin: 30px 0 10px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 14px; color: var(--muted); text-align: center; }
 .appfoot a { color: inherit; text-decoration: none; }
 .appfoot a:hover { text-decoration: underline; }
+
+/* nav fits on one row above the phone breakpoint: icons give way to labels */
+@media (min-width: 801px) { .dhead nav a { padding: 9px 12px; } .dhead nav a .ico { display: none; } }
+/* every control clears a 44px tap target, not only the ones inside the narrow-screen block */
+.btn, .icon-btn, .chip, a.nav, .dhead nav a { min-height: 44px; }
+.icon-btn { min-width: 44px; }

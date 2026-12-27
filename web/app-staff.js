@@ -132,10 +132,10 @@
         if (window.I18N) I18N.apply();
       }).catch(K.fail);
     }
-    var q = K.input({type: 'search', placeholder: T('Search name, code or phone'), oninput: function () { st.q = q.value; clearTimeout(RD._t); RD._t = setTimeout(load, 250); }});
+    var q = K.input({type: 'search', 'aria-label': T('Search donors by name, code or phone'), placeholder: T('Search name, code or phone'), oninput: function () { st.q = q.value; clearTimeout(RD._t); RD._t = setTimeout(load, 250); }});
     root.appendChild(RD.title(T('Donors'), T('Everyone registered with the blood bank.'), K.btn(T('Register donor'), 'primary', function () { RD.donorForm(null, function (r) { RD.go('s/donors/' + r); }); }, 'plus')));
-    var city = K.input({type: 'search', placeholder: T('City'), oninput: function () { st.city = city.value; clearTimeout(RD._t2); RD._t2 = setTimeout(load, 250); }});
-    root.appendChild(h('div', {class: 'row', style: {marginBottom: '14px'}}, q, city, K.select([['', T('All types')]].concat(RD.TYPES.map(function (t) { return [t, t]; })), '', {onchange: function (e) { st.bt = e.target.value; load(); }}), K.select([['', T('Any status')], ['eligible', T('Eligible')], ['deferred', T('Deferred')]], '', {onchange: function (e) { st.status = e.target.value; load(); }})));
+    var city = K.input({type: 'search', 'aria-label': T('Filter donors by city'), placeholder: T('City'), oninput: function () { st.city = city.value; clearTimeout(RD._t2); RD._t2 = setTimeout(load, 250); }});
+    root.appendChild(h('div', {class: 'row', style: {marginBottom: '14px'}}, q, city, K.select([['', T('All types')]].concat(RD.TYPES.map(function (t) { return [t, t]; })), '', {'aria-label': T('Filter by blood type'), onchange: function (e) { st.bt = e.target.value; load(); }}), K.select([['', T('Any status')], ['eligible', T('Eligible')], ['deferred', T('Deferred')]], '', {'aria-label': T('Filter by status'), onchange: function (e) { st.status = e.target.value; load(); }})));
     root.appendChild(box); load();
   };
   function donorFile(root, id) {

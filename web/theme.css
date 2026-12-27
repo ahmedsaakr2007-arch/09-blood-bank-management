@@ -76,7 +76,7 @@ a.btn, a.btn:hover { text-decoration: none; }
 .dmain { max-width: 1180px; margin: 0 auto; padding: 22px 20px 70px; }
 @media (max-width: 800px) { .dhead-in { flex-wrap: wrap; gap: 8px; padding: 8px 12px; } .dhead nav { order: 3; flex-basis: 100%; } .dhead .whoami span { display: none; } .dmain { padding: 14px 12px 50px; } }
 .hero { background: #C8102E; color: #FFFFFF; border-radius: 16px; padding: 26px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center; }
-.hero h2, .hero h3, .hero p, .hero small { color: #FFFFFF; } .hero h2 { font-size: 30px; margin-bottom: 6px; } .hero p { opacity: .95; }
+.hero h1, .hero h2, .hero h3, .hero p, .hero small { color: #FFFFFF; } .hero h1, .hero h2 { font-size: 30px; margin-bottom: 6px; } .hero p { opacity: .95; }
 .hero .btn.white { background: #FFFFFF; color: #8A0A1F; } .hero .btn.white:hover { background: #FDE7EA; }
 .hero .btn.line { background: transparent; color: #FFFFFF; border: 2px solid #FFFFFF; }
 .hero .big { text-align: center; background: rgba(255, 255, 255, .16); border-radius: 14px; padding: 12px 22px; } .hero .big b { font-size: 40px; display: block; line-height: 1.1; color: #FFFFFF; } .hero .big small { font-weight: 700; }

@@ -347,3 +347,6 @@ bdi, .ltr-code { direction: ltr; unicode-bidi: isolate; }
 /* every control clears a 44px tap target, not only the ones inside the narrow-screen block */
 .btn, .icon-btn, .chip, a.nav, .dhead nav a { min-height: 44px; }
 .icon-btn { min-width: 44px; }
+.btn.sm { min-height: 44px; }
+.dhead .whoami { min-height: 44px; }
+.dhead select.lang, .dhead .lang { min-height: 44px; }

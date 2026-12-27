@@ -88,7 +88,7 @@
       h('h1', {style: {fontSize: '28px'}}, T('Sign in')),
       h('div', {class: 'stack'}, K.field(T('Username'), userIn), K.field(T('Password'), passIn),
         h('button', {class: 'btn primary', type: 'button', onclick: submit}, T('Sign in')), msg),
-      h('p', {style: {margin: '14px 0 0', fontSize: '13px', color: 'var(--muted)'}}, 'Demo account: demo \u00b7 demo1234'),
+      h('p', {style: {margin: '14px 0 0', fontSize: '14px', color: 'var(--muted)'}}, 'Demo account: demo \u00b7 demo1234'),
       h('div', {class: 'row', style: {marginTop: '14px'}}, h('a', {class: 'btn ghost', href: '#/gate'}, T('Back'))))));
     if (window.I18N) I18N.apply();
     passIn.focus();
@@ -126,7 +126,7 @@
         h('div', null, h('b', null, '1 donation'), h('small', null, 'can help up to three patients')),
         h('div', null, h('b', null, '56 days'), h('small', null, 'between whole blood donations')),
         h('div', null, h('b', null, '8 types'), h('small', null, 'O negative is the universal red cell'))))));
-        root.querySelector('.gate-copy').appendChild(h('p', {class: 'demo-line', style: {margin: '14px 0 0', fontSize: '13px', color: 'var(--muted)'}}, 'Demo account: demo \u00b7 demo1234'));
+        root.querySelector('.gate-copy').appendChild(h('p', {class: 'demo-line', style: {margin: '14px 0 0', fontSize: '14px', color: 'var(--muted)'}}, 'Demo account: demo \u00b7 demo1234'));
 if (window.I18N) I18N.apply();
   };
 

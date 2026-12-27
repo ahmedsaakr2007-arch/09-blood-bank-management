@@ -124,6 +124,7 @@ class Donors(Base):
                 if ek["next_date"] and (soonest is None or ek["next_date"] < soonest):
                     soonest = ek["next_date"]
             d["eligible"] = ok
+            d["eligible_whole"] = e["ok"]
             d["next_date"] = None if ok else soonest
             d["age"] = e["age"]
             d.pop("pin", None)

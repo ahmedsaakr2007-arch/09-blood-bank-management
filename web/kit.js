@@ -213,7 +213,7 @@
       r.appendChild(K.svg('title', {})).textContent = it.label + ': ' + it.value;
       s.appendChild(r);
       var tx = K.svg('text', {x: x + bw * .28, y: hgt - 8, 'text-anchor': 'middle', 'font-size': 11, fill: 'var(--muted)'}); tx.textContent = it.label; s.appendChild(tx);
-      if (it.value) { var vt = K.svg('text', {x: x + bw * .28, y: y - 4, 'text-anchor': 'middle', 'font-size': 11, 'font-weight': 600, fill: 'var(--ink)'}); vt.textContent = it.value >= 1000 ? (it.value / 1000).toFixed(1) + 'k' : String(Math.round(it.value * 10) / 10); s.appendChild(vt); }
+      if (it.value) { var vt = K.svg('text', {x: x + bw * .28, y: y - 6, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 600, fill: 'var(--ink)'}); vt.textContent = it.value >= 1000 ? (it.value / 1000).toFixed(1) + 'k' : String(Math.round(it.value * 10) / 10); s.appendChild(vt); }
     });
     return s;
   };

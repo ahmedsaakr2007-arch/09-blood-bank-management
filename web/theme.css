@@ -5,7 +5,7 @@
 :root {
   --font: "Segoe UI", "Helvetica Neue", Arial, system-ui, -apple-system, "Noto Sans", "Noto Sans Arabic", sans-serif;
   --head-font: var(--font);
-  --ink: #16181D; --muted: #5C6270; --page-bg: #F4F5F7; --page-solid: #F4F5F7; --card: #FFFFFF; --head: #F0F2F5; --line: #E3E6EB; --field: #FFFFFF;
+  --ink: #16181D; --muted: #5C6270; --page-bg: #FFFFFF; --page-solid: #FFFFFF; --card: #FFFFFF; --head: #F0F2F5; --line: #E3E6EB; --field: #FFFFFF;
   --accent: #C8102E; --accent-dark: #9E0C24; --on-accent: #FFFFFF; --accent-soft: #FDECEF; --soft-ink: #8A0A1F; --ring: #2563EB; --link: #B40E28;
   --brand: #E21224; --red: #E21224; --green: #3F7D3A; --blue: #0B6E99; --amber: #A16207;
   --ok: #2F7D32; --ok-bg: #E7F3E5; --ok-ink: #245C1F; --warn-bg: #FFF4D6; --warn-ink: #6B4A00; --bad: #C8102E; --bad-bg: #FDECEF; --bad-ink: #8A0A1F;

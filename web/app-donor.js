@@ -35,7 +35,7 @@
       left.appendChild(K.card(T('Blood needed right now'), h('div', null, h('div', {class: 'needs'}, d.needs.map(function (n) {
         return h('div', {class: 'need ' + n.state + (n.blood_type === p.donor.blood_type ? ' mine' : '')}, h('b', null, n.blood_type), h('small', null, RD.stateOf(n.state)));
       })), h('p', {class: 'muted', style: {marginTop: '10px'}}, d.your_need && d.your_need.state !== 'ok' ? T('Your type is running') + ' ' + RD.stateOf(d.your_need.state).toLowerCase() + '. ' + T('Thank you for coming in.') : T('Your type is in good supply. Every donation still helps.')))));
-      left.appendChild(K.card(T('Next appointment'), p.appointments.filter(function (a) { return a.status === 'booked'; }).length ? h('div', {class: 'list'}, p.appointments.filter(function (a) { return a.status === 'booked'; }).slice(0, 2).map(function (a) {
+      left.appendChild(K.card(T('Next appointment'), p.appointments.filter(function (a) { return a.status === 'booked' && a.day >= K.today(); }).length ? h('div', {class: 'list'}, p.appointments.filter(function (a) { return a.status === 'booked' && a.day >= K.today(); }).slice(0, 2).map(function (a) {
         return h('a', {class: 'item', href: '#/d/appointments'}, h('div', {class: 'grow'}, h('b', null, RD.day(a.day) + ' \u00B7 ' + a.slot), h('small', null, (a.drive || a.center) + ' \u00B7 ' + RD.compName(a.kind))), a.rapid_pass ? K.badge('RapidPass', 'ok') : K.badge(T('Answer RapidPass'), 'warn'));
       })) : RD.empty('calendar', T('Nothing booked'), T('Pick a time that suits you.')), h('a', {class: 'btn soft sm', href: '#/d/book'}, T('Book'))));
       left.appendChild(K.card(T('Blood drives near you'), d.drives.length ? h('div', {class: 'list'}, d.drives.slice(0, 3).map(function (v) { return h('a', {class: 'item', href: '#/d/drives'}, K.icon('pin', 20), h('div', {class: 'grow'}, h('b', null, v.name), h('small', null, RD.day(v.day) + ' \u00B7 ' + v.start_hour + ':00-' + v.end_hour + ':00 \u00B7 ' + v.city)), K.badge(v.booked + '/' + v.capacity, 'info')); })) : RD.empty('pin', T('No drives planned'), '')));
@@ -175,7 +175,7 @@
   RD.D.appointments = function (root) {
     root.appendChild(RD.title(T('My visits'), T('Upcoming and past appointments.'), h('a', {class: 'btn primary', href: '#/d/book'}, K.icon('plus', 16), T('Book'))));
     RD.get('appointments', {donor_id: RD.donor(), staff: 1}).then(function (list) {
-      var up = list.filter(function (a) { return a.status === 'booked'; }), past = list.filter(function (a) { return a.status !== 'booked'; }).reverse();
+      var today = K.today(); var up = list.filter(function (a) { return a.status === 'booked' && a.day >= today; }).sort(function (a, b) { return (a.day + a.slot) < (b.day + b.slot) ? -1 : 1; }), past = list.filter(function (a) { return a.status !== 'booked' || a.day < today; }).reverse();
       root.appendChild(K.card(T('Upcoming'), up.length ? h('div', {class: 'queue'}, up.map(function (a) {
         return h('div', {class: 'qcard s-booked'}, h('div', {class: 'time'}, a.slot), h('div', {class: 'grow'}, h('b', null, RD.dayLong(a.day)), h('small', {class: 'muted', style: {display: 'block'}}, (a.drive || a.center) + ' \u00B7 ' + RD.compName(a.kind))),
           a.rapid_pass ? K.btn('RapidPass', 'soft sm', function () { passModal(a); }, 'check') : K.btn(T('Answer RapidPass'), 'primary sm', function () { rapidModal(a); }),

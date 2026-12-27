@@ -22,7 +22,7 @@
       var heroText = hold ? (p.donor.permanent_deferral ? T('You cannot donate right now. Please talk to our medical team.') : T('You are deferred until') + ' ' + RD.dmy(p.donor.deferred_until) + '. ' + (p.donor.deferral_reason || ''))
         : e.ok ? T('You are eligible to donate. Your type is needed.') : (e.reasons[0] || T('Not eligible yet.'));
       root.appendChild(h('div', {class: cls},
-        h('div', null, h('h2', null, T('Hello') + ', ' + first), h('p', null, heroText),
+        h('div', null, h('h1', null, T('Hello') + ', ' + first), h('p', null, heroText),
           h('div', {class: 'row', style: {marginTop: '14px'}}, e.ok && !hold ? h('a', {class: 'btn white', href: '#/d/book'}, K.icon('calendar', 16), T('Book a donation')) : null, h('a', {class: 'btn line', href: '#/d/drives'}, K.icon('pin', 16), T('Find a blood drive')))),
         h('div', {class: 'big'}, h('small', null, T('Your type')), h('b', null, p.donor.blood_type), h('small', null, e.next_date && !e.ok ? T('Next donation') + ' ' + RD.dmy(e.next_date) : p.donor.donations_count + ' ' + (p.donor.donations_count === 1 ? T('donation') : T('donations'))))));
       root.appendChild(h('div', {class: 'statline'},

@@ -109,6 +109,14 @@ class RedDropHub(Requests):
         return self.db.rows("SELECT s.*, c.name AS center FROM staff s LEFT JOIN centers c ON c.id = s.center_id ORDER BY s.id")
 
     # ------------------------------------------------------------ staff dashboard
+    def public_rules(self) -> dict[str, Any]:
+        """The rules the public page is allowed to quote, straight from the engine."""
+        from logic.core import INTERVAL_DAYS, MAX_AGE, MIN_AGE, MIN_WEIGHT
+        from logic.donors import QUESTIONS
+        return {"min_age": MIN_AGE, "max_age": MAX_AGE, "min_weight": MIN_WEIGHT,
+                "intervals": INTERVAL_DAYS,
+                "questions": [{"text": t, "days": d} for t, d in QUESTIONS.values() if d and d > 0]}
+
     def dashboard(self) -> dict[str, Any]:
         st = self.stock()
         today = self.today()

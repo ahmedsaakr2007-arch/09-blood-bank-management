@@ -94,6 +94,92 @@
     passIn.focus();
   };
 
+
+  /* The landing page below the hero: every figure here comes from the running engine. */
+  RD.gateLive = function (root, pick) {
+    var gate = root.querySelector('.gate');
+    if (!gate) return;
+    var copy = root.querySelector('.gate-copy');
+    var need = h('p', {class: 'gate-need', hidden: true});
+    if (copy && copy.querySelector('.gate-cta')) copy.insertBefore(need, copy.querySelector('.gate-cta'));
+
+    var rules = h('ul', {class: 'gate-list'});
+    var elig = h('section', {class: 'gate-sec', id: 'eligibility'},
+      h('h2', null, 'Who can give blood'),
+      h('p', {class: 'gate-sec-lead'}, 'The rules below are read from the same engine that decides eligibility in the app, so this page cannot promise something the booking screen will refuse.'),
+      rules);
+
+    var search = h('input', {class: 'input gate-search', type: 'search', placeholder: 'Search by city or centre', 'aria-label': 'Search donation centres by city or centre name'});
+    var results = h('div', {class: 'gate-res'});
+    var driveList = h('div', {class: 'gate-res'});
+    var where = h('section', {class: 'gate-sec', id: 'where'},
+      h('h2', null, 'Where to give'),
+      h('p', {class: 'gate-sec-lead'}, 'Every centre we run, with its address and the hours it takes donors. Search by city or name.'),
+      search, results,
+      h('h3', null, 'Blood drives coming up'), driveList);
+
+    function scrollTo(id) { var el = document.getElementById(id); if (el) el.scrollIntoView({behavior: 'smooth', block: 'start'}); }
+    var foot = h('footer', {class: 'gate-foot'},
+      h('div', {class: 'gate-foot-in'},
+        h('div', null, h('b', {class: 'brandline'}, 'RedDrop'),
+          h('p', {class: 'muted'}, 'A demonstration blood bank: donor app, staff console and hospital desk, running on one rulebook.')),
+        h('nav', {class: 'gate-foot-links', 'aria-label': 'Footer'},
+          h('button', {class: 'linkish', type: 'button', onclick: function () { pick('d'); }}, 'Book a donation'),
+          h('button', {class: 'linkish', type: 'button', onclick: function () { pick('d'); setTimeout(function () { RD.go('d/drives'); }, 0); }}, 'Find a blood drive'),
+          h('button', {class: 'linkish', type: 'button', onclick: function () { scrollTo('eligibility'); }}, 'Who can give'),
+          h('button', {class: 'linkish', type: 'button', onclick: function () { scrollTo('where'); }}, 'Where to give'),
+          h('button', {class: 'linkish', type: 'button', onclick: function () { pick('s'); }}, 'Staff console'),
+          h('button', {class: 'linkish', type: 'button', onclick: function () { pick('r'); }}, 'Hospital desk')),
+        h('div', {class: 'gate-foot-side'}, K.langPicker())));
+
+    gate.appendChild(elig); gate.appendChild(where); gate.appendChild(foot);
+
+    RD.get('stock').then(function (s) {
+      var crit = (s.types || []).filter(function (t) { return t.state === 'critical'; }).map(function (t) { return t.blood_type; });
+      var low = (s.types || []).filter(function (t) { return t.state === 'low'; }).map(function (t) { return t.blood_type; });
+      if (!crit.length) return;
+      need.hidden = false;
+      need.textContent = 'Needed right now: ' + crit.join(', ') + (low.length ? '  \u00b7  running low: ' + low.join(', ') : '');
+    }).catch(function () {});
+
+    RD.get('rules').then(function (r) {
+      var rows = [
+        'Between ' + r.min_age + ' and ' + r.max_age + ' years old',
+        'At least ' + Math.round(r.min_weight) + ' kg',
+        r.intervals.whole + ' days between whole blood donations, ' + r.intervals.plasma + ' for plasma, ' + r.intervals.platelets + ' for platelets'
+      ].concat((r.questions || []).map(function (q) { return 'Wait ' + q.days + ' days after: ' + q.text.replace(/\?$/, '').toLowerCase(); }));
+      rows.forEach(function (t) { rules.appendChild(h('li', null, t)); });
+    }).catch(function () { elig.hidden = true; });
+
+    RD.get('centers').then(function (list) {
+      var centers = list || [];
+      function draw() {
+        var q = search.value.trim().toLowerCase();
+        var hits = centers.filter(function (c) { return !q || (c.name + ' ' + c.city + ' ' + (c.address || '')).toLowerCase().indexOf(q) >= 0; });
+        K.clear(results);
+        if (!hits.length) { results.appendChild(h('p', {class: 'muted'}, 'No centre matches that. Try Cairo, Giza or Alexandria.')); return; }
+        hits.slice(0, 4).forEach(function (c) {
+          results.appendChild(h('div', {class: 'gate-hit'},
+            h('b', null, c.name),
+            h('span', null, (c.address || '') + ', ' + c.city),
+            h('span', {class: 'muted'}, 'Donors taken ' + String(c.open_hour).padStart(2, '0') + ':00 to ' + String(c.close_hour).padStart(2, '0') + ':00  \u00b7  ' + (c.phone || ''))));
+        });
+      }
+      search.addEventListener('input', draw); draw();
+    }).catch(function () { results.appendChild(h('p', {class: 'muted'}, 'Centres could not be loaded.')); });
+
+    RD.get('drives', {when: 'upcoming'}).then(function (list) {
+      var rows = (list || []).slice(0, 4);
+      if (!rows.length) { driveList.appendChild(h('p', {class: 'muted'}, 'No drives planned.')); return; }
+      rows.forEach(function (v) {
+        driveList.appendChild(h('div', {class: 'gate-hit'},
+          h('b', null, v.name),
+          h('span', null, RD.day(v.day) + '  \u00b7  ' + v.city),
+          h('span', {class: 'muted'}, String(v.start_hour).padStart(2, '0') + ':00 to ' + String(v.end_hour).padStart(2, '0') + ':00')));
+      });
+    }).catch(function () {});
+  };
+
   RD.gate = function (root) {
     K.clear(root);
     function pick(mode) {
@@ -127,6 +213,7 @@
         h('div', null, h('b', null, '56 days'), h('small', null, 'between whole blood donations')),
         h('div', null, h('b', null, '8 types'), h('small', null, 'O negative is the universal red cell'))))));
         root.querySelector('.gate-copy').appendChild(h('p', {class: 'demo-line', style: {margin: '14px 0 0', fontSize: '14px', color: 'var(--muted)'}}, 'Demo account: demo \u00b7 demo1234'));
+    RD.gateLive(root, pick);
 if (window.I18N) I18N.apply();
   };
 

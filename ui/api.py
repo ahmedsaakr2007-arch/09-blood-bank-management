@@ -96,6 +96,7 @@ def build_routes(hub: RedDropHub) -> dict[str, Callable[[dict, dict], Any]]:
         "/api/book": book,
         "/api/appointment/cancel": cancel_mine,
         "/api/questions": lambda q, b: hub.questions(),
+        "/api/rules": lambda q, b: hub.public_rules(),
         "/api/rapidpass": rapid,
         "/api/journey": lambda q, b: hub.journey(_int(q.get("id"))),
         "/api/me/save": lambda q, b: hub.save_donor({**hub.donor(donor(q, b)), **b}, donor(q, b)),

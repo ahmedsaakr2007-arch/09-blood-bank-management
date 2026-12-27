@@ -353,7 +353,7 @@ bdi, .ltr-code { direction: ltr; unicode-bidi: isolate; }
 
 /* landing page: live need line, eligibility, where to give, footer */
 .gate-need { margin: 0 0 16px; font-weight: 700; font-size: 14.5px; color: var(--soft-ink); background: var(--accent-soft); border: 1px solid #F3C7CF; border-radius: 10px; padding: 10px 12px; }
-.gate-sec { max-width: 1100px; margin: 0 auto; padding: 30px 20px 10px; border-top: 1px solid var(--line); }
+.gate-sec { width: 100%; max-width: 1100px; margin: 0 auto; padding: 30px 20px 10px; border-top: 1px solid var(--line); }
 .gate-sec h2 { font-size: 22px; font-weight: 800; letter-spacing: -.01em; }
 .gate-sec h3 { font-size: 16px; font-weight: 700; margin: 20px 0 8px; }
 .gate-sec-lead { color: var(--muted); margin: 6px 0 16px; max-width: 720px; font-size: 15px; line-height: 1.55; }
@@ -363,7 +363,7 @@ bdi, .ltr-code { direction: ltr; unicode-bidi: isolate; }
 .gate-hit { display: grid; gap: 2px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); }
 .gate-hit b { font-size: 15px; }
 .gate-hit span { font-size: 14px; line-height: 1.5; }
-.gate-foot { border-top: 1px solid var(--line); margin-top: 32px; background: var(--head); }
+.gate-foot { width: 100%; border-top: 1px solid var(--line); margin-top: 32px; background: var(--head); }
 .gate-foot-in { max-width: 1100px; margin: 0 auto; padding: 26px 20px; display: flex; gap: 24px; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; }
 .gate-foot-links { display: flex; flex-wrap: wrap; gap: 12px 20px; max-width: 460px; }
 .gate-foot .muted { color: var(--muted); font-size: 14px; line-height: 1.5; margin: 6px 0 0; max-width: 340px; }

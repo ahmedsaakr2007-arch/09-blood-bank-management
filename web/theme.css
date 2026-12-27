@@ -69,6 +69,9 @@ a.btn, a.btn:hover { text-decoration: none; }
 .dhead .brandrow { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 20px; color: var(--bar-ink); text-decoration: none; }
 .dhead nav { display: flex; gap: 2px; flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
 .dhead nav::-webkit-scrollbar { display: none; }
+/* between the phone breakpoint and a full-width header the nav gets its own row,
+   so nothing is ever clipped and no scrollbar is drawn */
+@media (min-width: 801px) and (max-width: 1180px) { .dhead-in { flex-wrap: wrap; row-gap: 6px; } .dhead nav { order: 3; flex-basis: 100%; } }
 .dhead nav a { padding: 9px 14px; border-radius: 999px; font-weight: 700; color: var(--bar-ink); text-decoration: none; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
 .dhead nav a:hover { background: var(--bar-soft); } .dhead nav a.on { background: var(--accent-soft); color: var(--soft-ink); }
 .dhead .right { display: flex; align-items: center; gap: 6px; }

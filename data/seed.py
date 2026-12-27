@@ -33,7 +33,7 @@ LAST = ["Hassan", "Ibrahim", "Mansour", "Adel", "Fathy", "Nabil", "Gaber", "Saee
         "Abaza", "Badawy", "El-Sayed", "Ghanem", "Hamdy", "Kandil", "Labib", "Maher", "Nassar", "Osman",
         "Ragab", "Sabry", "Thabet", "Zeidan", "Barakat", "Darwish", "Fahmy", "Gad", "Hegab", "Sorour"]
 TYPE_WEIGHTS = [("O+", 37), ("A+", 28), ("B+", 18), ("AB+", 6), ("O-", 4), ("A-", 3), ("B-", 3), ("AB-", 1)]
-CENTERS = [("Cairo Central Blood Bank", "Cairo", "12 Qasr El Aini St, Cairo", "000 1000 0001", 8, 17, 6, 30.0444, 31.2357), ("Alexandria Donation Center", "Alexandria", "45 Corniche Rd, Alexandria", "000 1000 0002", 9, 18, 4, 31.2001, 29.9187), ("Giza Community Center", "Giza", "8 Pyramids Rd, Giza", "000 1000 0003", 9, 16, 3, 30.0131, 31.2089)]
+CENTERS = [("RedDrop Cairo Centre", "Cairo", "12 Qasr El Aini St, Cairo", "000 1000 0001", 8, 17, 6, 30.0444, 31.2357), ("RedDrop Alexandria Centre", "Alexandria", "45 Corniche Rd, Alexandria", "000 1000 0002", 9, 18, 4, 31.2001, 29.9187), ("RedDrop Giza Centre", "Giza", "8 Pyramids Rd, Giza", "000 1000 0003", 9, 16, 3, 30.0131, 31.2089)]
 HOSPITALS = [("Nile General Hospital", "Cairo", "Dr. Samia Fouad", 6, "teaching"), ("Alexandria University Hospital", "Alexandria", "Dr. Hany Rizk", 220, "teaching"), ("Giza Children's Hospital", "Giza", "Dr. Mona Selim", 14, "children"), ("Delta Trauma Center", "Tanta", "Dr. Amr Wahba", 95, "trauma"), ("Heliopolis Cancer Institute", "Cairo", "Dr. Layla Anwar", 18, "oncology"), ("Suez Canal Hospital", "Ismailia", "Dr. Karim Emad", 130, "general")]
 STAFF = [("Dr. Nadia Hassan", "Medical director", 1), ("Omar Khaled", "Lab technician", 1), ("Salma Ibrahim", "Phlebotomist", 1), ("Tamer Gaber", "Nurse", 1), ("Hana Saeed", "Lab technician", 2), ("Youssef Adel", "Phlebotomist", 2), ("Mariam Fathy", "Nurse", 3), ("Karim Nabil", "Inventory manager", 1)]
 LEVELS = {"O+": (40, 12), "O-": (14, 5), "A+": (30, 9), "A-": (8, 3), "B+": (20, 6), "B-": (6, 2), "AB+": (8, 3), "AB-": (4, 1)}
@@ -185,8 +185,8 @@ def seed(path: str) -> None:
     db.update("fridges", 3, {"status": "warning"})
     # upcoming drives and appointments
     today = hub.today_date()
-    for i, (nm, host, city, addr, off, sh, eh, beds, goal) in enumerate([("Cairo University Blood Drive", "Cairo University", "Giza", "Cairo University Campus", 3, 9, 15, 6, 60), ("Mall of Egypt Community Drive", "Mall of Egypt", "6th of October", "Mall of Egypt, Main Hall", 6, 11, 19, 5, 50),
-                                                                           ("Alexandria Port Authority Drive", "Port Authority", "Alexandria", "Port Authority HQ", 10, 9, 14, 4, 40), ("Heliopolis Club Drive", "Heliopolis Sporting Club", "Cairo", "Club Hall", 15, 10, 17, 5, 45)]):
+    for i, (nm, host, city, addr, off, sh, eh, beds, goal) in enumerate([("RedDrop Cairo Drive", "RedDrop", "Giza", "Community hall", 3, 9, 15, 6, 60), ("RedDrop October Drive", "RedDrop", "6th of October", "Community hall", 6, 11, 19, 5, 50),
+                                                                           ("RedDrop Alexandria Drive", "RedDrop", "Alexandria", "Community hall", 10, 9, 14, 4, 40), ("RedDrop Cairo East Drive", "RedDrop", "Cairo", "Community hall", 15, 10, 17, 5, 45)]):
         db.insert("drives", {"name": nm, "host": host, "city": city, "address": addr, "day": (today + timedelta(days=off)).isoformat(), "start_hour": sh, "end_hour": eh, "beds": beds, "goal": goal, "status": "scheduled", "center_id": 1 if city != "Alexandria" else 2})
     booked = 0
     for did in rnd.sample(donors, 120):

@@ -128,7 +128,7 @@
           {key: 'name', label: T('Donor'), render: function (r) { return h('span', {class: 'row'}, K.avatar(r.name, 28), h('span', null, h('b', null, r.name), h('small', {class: 'muted', style: {display: 'block'}}, r.code))); }},
           {key: 'blood_type', label: T('Type'), render: function (r) { return RD.bt(r.blood_type); }}, {key: 'city', label: T('City')}, {key: 'age', label: T('Age')}, {key: 'donations_count', label: T('Donations')},
           {key: 'last_donation', label: T('Last'), render: function (r) { return r.last_donation ? RD.dmy(r.last_donation) : '-'; }},
-          {key: 'eligible', label: T('Status'), render: function (r) { return r.permanent_deferral ? K.badge(T('Deferred for life'), 'bad') : r.deferred_until && r.deferred_until >= K.today() ? K.badge(T('Deferred'), 'bad') : r.eligible ? K.badge(T('Eligible'), 'ok') : K.badge(RD.dmy(r.next_date || K.today()), 'warn'); }}]})));
+          {key: 'eligible', label: T('Status'), render: function (r) { return r.permanent_deferral ? K.badge(T('Deferred for life'), 'bad') : r.deferred_until && r.deferred_until >= K.today() ? K.badge(T('Deferred'), 'bad') : r.eligible ? K.badge(T('Eligible'), 'ok') : K.badge(T('Eligible from') + ' ' + RD.dmy(r.next_date || K.today()), 'warn'); }}]})));
         if (window.I18N) I18N.apply();
       }).catch(K.fail);
     }

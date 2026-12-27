@@ -17,9 +17,21 @@ from logic.core import FRIDGE_RANGE, TESTS  # noqa: E402
 from logic.exceptions import ValidationError  # noqa: E402
 from logic.hub import RedDropHub  # noqa: E402
 
-FIRST = ["Ahmed", "Mohamed", "Mahmoud", "Omar", "Youssef", "Karim", "Hassan", "Ali", "Tarek", "Khaled", "Mostafa", "Amr", "Sherif", "Hossam", "Walid", "Nour", "Salma", "Mariam", "Nadia", "Layla", "Hana", "Farah", "Dina", "Rana", "Yara", "Aya", "Jana", "Reem", "Lina", "Mai", "Sara", "Heba", "Noha", "Rania", "Mona"]
-LAST = ["Hassan", "Ibrahim", "Mansour", "Adel", "Fathy", "Nabil", "Gaber", "Saeed", "Morsy", "Ashraf", "Lotfy", "Farouk", "Samir", "Younes", "Ramadan", "Aziz", "Mahmoud", "Hegazy", "Tawfik", "Sobhy", "Wahba", "Anwar", "Shawky", "Fouad", "Kamel", "Selim", "Rizk", "Zaki", "Habib", "Emad"]
-FEMALE = {"Nour", "Salma", "Mariam", "Nadia", "Layla", "Hana", "Farah", "Dina", "Rana", "Yara", "Aya", "Jana", "Reem", "Lina", "Mai", "Sara", "Heba", "Noha", "Rania", "Mona"}
+MALE = ["Ahmed", "Mohamed", "Mahmoud", "Omar", "Youssef", "Karim", "Hassan", "Ali", "Tarek", "Khaled",
+        "Mostafa", "Amr", "Sherif", "Hossam", "Walid", "Ibrahim", "Adel", "Ayman", "Bassem", "Ehab",
+        "Fady", "Gamal", "Hazem", "Ismail", "Kamal", "Marwan", "Nabil", "Osama", "Rami", "Sameh",
+        "Tamer", "Wael", "Yasser", "Ziad", "Ashraf", "Magdy", "Hany", "Salah", "Emad", "Louay"]
+FEMALE_NAMES = ["Nour", "Salma", "Mariam", "Nadia", "Layla", "Hana", "Farah", "Dina", "Rana", "Yara",
+                "Aya", "Jana", "Reem", "Lina", "Mai", "Sara", "Heba", "Noha", "Rania", "Mona",
+                "Dalia", "Ghada", "Iman", "Nada", "Shereen", "Yasmin", "Amira", "Basma", "Doaa", "Eman",
+                "Hanan", "Hoda", "Lubna", "Manal", "Nesma", "Ola", "Passant", "Rasha", "Shaimaa", "Soha"]
+FIRST = MALE + FEMALE_NAMES
+FEMALE = set(FEMALE_NAMES)
+LAST = ["Hassan", "Ibrahim", "Mansour", "Adel", "Fathy", "Nabil", "Gaber", "Saeed", "Morsy", "Ashraf",
+        "Lotfy", "Farouk", "Samir", "Younes", "Ramadan", "Aziz", "Mahmoud", "Hegazy", "Tawfik", "Sobhy",
+        "Wahba", "Anwar", "Shawky", "Fouad", "Kamel", "Selim", "Rizk", "Zaki", "Habib", "Emad",
+        "Abaza", "Badawy", "El-Sayed", "Ghanem", "Hamdy", "Kandil", "Labib", "Maher", "Nassar", "Osman",
+        "Ragab", "Sabry", "Thabet", "Zeidan", "Barakat", "Darwish", "Fahmy", "Gad", "Hegab", "Sorour"]
 TYPE_WEIGHTS = [("O+", 37), ("A+", 28), ("B+", 18), ("AB+", 6), ("O-", 4), ("A-", 3), ("B-", 3), ("AB-", 1)]
 CENTERS = [("Cairo Central Blood Bank", "Cairo", "12 Qasr El Aini St, Cairo", "000 1000 0001", 8, 17, 6, 30.0444, 31.2357), ("Alexandria Donation Center", "Alexandria", "45 Corniche Rd, Alexandria", "000 1000 0002", 9, 18, 4, 31.2001, 29.9187), ("Giza Community Center", "Giza", "8 Pyramids Rd, Giza", "000 1000 0003", 9, 16, 3, 30.0131, 31.2089)]
 HOSPITALS = [("Nile General Hospital", "Cairo", "Dr. Samia Fouad", 6, "teaching"), ("Alexandria University Hospital", "Alexandria", "Dr. Hany Rizk", 220, "teaching"), ("Giza Children's Hospital", "Giza", "Dr. Mona Selim", 14, "children"), ("Delta Trauma Center", "Tanta", "Dr. Amr Wahba", 95, "trauma"), ("Heliopolis Cancer Institute", "Cairo", "Dr. Layla Anwar", 18, "oncology"), ("Suez Canal Hospital", "Ismailia", "Dr. Karim Emad", 130, "general")]

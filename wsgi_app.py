@@ -17,10 +17,18 @@ from data.seed import seed
 from logic.exceptions import ValidationError
 from logic.hub import RedDropHub
 from ui.api import build_routes
+from data.retime import rebase as _rebase
 
 WEB = os.path.join(PROJECT, "web")
 _LOCK = threading.Lock()
 _STATE = {}
+
+# The demo ships with the dates it was seeded on; move them onto today when the app starts.
+try:
+    _rebase(os.environ["APP_DB"])
+except Exception:
+    pass
+
 
 SECURITY_HEADERS = [
     ("X-Content-Type-Options", "nosniff"),
@@ -29,9 +37,8 @@ SECURITY_HEADERS = [
     ("Strict-Transport-Security", "max-age=31536000; includeSubDomains"),
     ("Content-Security-Policy",
      "default-src 'none'; script-src 'self' 'sha256-S4xV+q19kIzM6+EHAi8Ju0HyfLrTWko+l9WySiBGbGg='; "
-     "style-src 'self' 'unsafe-inline'; "
-     "img-src 'self' data:; font-src 'self'; connect-src 'self'; "
-     "base-uri 'none'; form-action 'self'; frame-ancestors 'none'"),
+     "style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; "
+     "connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'"),
 ]
 
 
@@ -46,8 +53,7 @@ def routes():
 
 
 def _send(start_response, status, payload, ctype):
-    headers = [("Content-Type", ctype), ("Content-Length", str(len(payload)))] + SECURITY_HEADERS
-    start_response(status, headers)
+    start_response(status, [("Content-Type", ctype), ("Content-Length", str(len(payload)))] + SECURITY_HEADERS)
     return [payload]
 
 
@@ -73,8 +79,7 @@ def application(environ, start_response):
         query = environ.get("QUERY_STRING", "")
         if query:
             target += "?" + query
-        headers = [("Location", target), ("Content-Length", "0")] + SECURITY_HEADERS
-        start_response("301 Moved Permanently", headers)
+        start_response("301 Moved Permanently", [("Location", target), ("Content-Length", "0")] + SECURITY_HEADERS)
         return [b""]
     path = environ.get("PATH_INFO", "/") or "/"
     if path.startswith("/api/"):
@@ -96,7 +101,7 @@ def application(environ, start_response):
                 result = handler(query, body)
         except ValidationError as exc:
             return _json(start_response, 400, {"error": str(exc)})
-        except Exception:
+        except Exception as exc:
             return _json(start_response, 500, {"error": "Something went wrong"})
         return _json(start_response, 200, result)
     return _static(environ, start_response, path)

@@ -3,8 +3,11 @@ from __future__ import annotations
 import json
 import mimetypes
 import os
+import shutil
+import sqlite3
 import sys
 import threading
+import urllib.request
 from urllib.parse import parse_qs
 
 PROJECT = os.path.dirname(os.path.abspath(__file__))
@@ -23,11 +26,72 @@ WEB = os.path.join(PROJECT, "web")
 _LOCK = threading.Lock()
 _STATE = {}
 
-# The demo ships with the dates it was seeded on; move them onto today when the app starts.
-try:
-    _rebase(os.environ["APP_DB"])
-except Exception:
-    pass
+# One file at one URL, refreshed by committing it once. Any failure falls back to the
+# copy shipped in the repo, so a broken pack can never leave the demo with no data.
+DEMO_PACK_URL = os.environ.get(
+    "DEMO_PACK_URL",
+    "https://ahmedsaakr2007-arch.github.io/landing-samples/demo-data/reddrop.db",
+)
+
+
+def _pack_date(path: str):
+    """The demo_pack value in a database file, or None when it has none."""
+    try:
+        with sqlite3.connect(path) as con:
+            row = con.execute("SELECT value FROM settings WHERE key = 'demo_pack'").fetchone()
+        return row[0] if row else None
+    except Exception:
+        return None
+
+
+def _fetch_pack(path: str) -> bool:
+    """Copy the shared pack to `path`. True when it landed and looks like SQLite."""
+    if not DEMO_PACK_URL:
+        return False
+    tmp = path + ".download"
+    try:
+        req = urllib.request.Request(DEMO_PACK_URL, headers={"User-Agent": "reddrop-demo"})
+        with urllib.request.urlopen(req, timeout=8) as r, open(tmp, "wb") as f:
+            shutil.copyfileobj(r, f)
+        with open(tmp, "rb") as f:
+            if f.read(15) != b"SQLite format 3":
+                os.remove(tmp)
+                return False
+        return True
+    except Exception as exc:  # a pack failure must never break the demo
+        print(f"demo pack fetch failed: {type(exc).__name__}: {exc}", flush=True)
+        try:
+            if os.path.exists(tmp):
+                os.remove(tmp)
+        except OSError:
+            pass
+        return False
+
+
+def _prepare_database() -> None:
+    """Take the pack when it is newer than what is on disk, seed if there is nothing.
+
+    The pack only replaces the live database when its demo_pack date differs, so a reload
+    with no new pack keeps whatever visitors have done, and a reload after a refresh picks
+    the new data up instead of waiting for the file to be deleted by hand.
+    """
+    path = os.environ["APP_DB"]
+    if _fetch_pack(path):
+        downloaded = path + ".download"
+        if not os.path.exists(path) or _pack_date(downloaded) != _pack_date(path):
+            os.replace(downloaded, path)
+        else:
+            os.remove(downloaded)
+    if not os.path.exists(path):
+        seed(path)
+    # The demo ships with the dates it was seeded on; move them onto today when the app starts.
+    try:
+        _rebase(path)
+    except Exception:
+        pass
+
+
+_prepare_database()
 
 
 SECURITY_HEADERS = [
@@ -94,6 +158,10 @@ def application(environ, start_response):
             except ValueError:
                 return _json(start_response, 400, {"error": "Bad request body"})
         handler = routes().get("/api/" + name)
+        if handler is None and name == "__pack":
+            def handler(q, b):  # noqa: ANN001 - which data this instance is running
+                return {"pack": _pack_date(os.environ["APP_DB"]),
+                        "url": DEMO_PACK_URL if _pack_date(os.environ["APP_DB"]) else None}
         if handler is None:
             return _json(start_response, 404, {"error": "Unknown action"})
         try:

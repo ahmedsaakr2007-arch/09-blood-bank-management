@@ -2,3 +2,7 @@ __pycache__/
 *.pyc
 .vercel
 .env*
+
+# Seeded at run time; the fallback template lives in data/
+*.db
+!data/demo-template.db
